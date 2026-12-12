@@ -289,7 +289,7 @@ function pngSize(file) { const b = require("fs").readFileSync(file); return { w:
 function sImage(D, o) {
   const s = D.slide(); s.addText(o.title, { placeholder: "title" });
   const { w: pw, h: ph } = pngSize(o.img), ar = pw / ph;
-  if (ar > 2.6) { // ancho: imagen arriba, puntos abajo
+  if (ar > 2.6 || o.wide) { // ancho: imagen arriba, puntos abajo
     let w = W - 2 * MX, h = w / ar; if (h > 3.7) { h = 3.7; w = h * ar; }
     s.addImage({ path: o.img, x: (W - w) / 2, y: 1.45, w, h });
     if (o.points) s.addText(bullets(o.points, o.psize || 15, D.C.text1), { x: MX, y: 1.6 + h, w: W - 2 * MX, h: 6.65 - 1.6 - h, valign: "top", margin: 0, isTextBox: true });
@@ -302,10 +302,45 @@ function sImage(D, o) {
   if (o.notes) s.addNotes(o.notes);
 }
 
+function sTimeline(D, o) {
+  const s = D.slide(); s.addText(o.title, { placeholder: "title" });
+  const n = o.events.length, x0 = MX, w = (W - 2 * MX) / n, yl = 2.25;
+  s.addShape(D.pres.shapes.LINE, { x: x0, y: yl, w: W - 2 * MX, h: 0, line: { color: HEX.slate, width: 2 } });
+  o.events.forEach((e, i) => {
+    const cx = x0 + i * w + w / 2;
+    s.addText(e.y, { x: x0 + i * w, y: 1.4, w, h: 0.55, fontSize: n > 6 ? 15 : 17, bold: true, color: i % 2 ? D.C.accent1 : D.C.text2, align: "center", valign: "bottom", margin: 0, fontFace: "Cambria", isTextBox: true });
+    s.addShape(D.pres.shapes.OVAL, { x: cx - 0.12, y: yl - 0.12, w: 0.24, h: 0.24, fill: { color: D.C.accent2 }, line: { color: HEX.white, width: 1.5 } });
+    card(s, D, x0 + i * w + 0.05, yl + 0.35, w - 0.1, (o.note ? 5.6 : 6.55) - yl - 0.35);
+    s.addText([{ text: e.h, options: { bold: true, color: D.C.text2, breakLine: true, fontSize: n > 6 ? 14 : 15 } }, { text: e.t, options: { color: D.C.text1, fontSize: n > 6 ? 13 : 14 } }],
+      { x: x0 + i * w + 0.12, y: yl + 0.45, w: w - 0.24, h: (o.note ? 5.6 : 6.55) - yl - 0.6, valign: "top", margin: 0, isTextBox: true, paraSpaceAfter: 4 });
+  });
+  if (o.note) {
+    s.addShape(D.pres.shapes.ROUNDED_RECTANGLE, { x: MX, y: 5.8, w: W - 2 * MX, h: 0.85, rectRadius: 0.08, fill: { color: "FFF4D6" }, line: { type: "none" }, objectName: "nota" });
+    s.addText([{ text: "Clave: ", options: { bold: true, color: D.C.text2 } }, { text: o.note, options: { color: D.C.text1 } }], { x: MX + 0.25, y: 5.8, w: W - 2 * MX - 0.5, h: 0.85, fontSize: 14, valign: "middle", margin: 0, isTextBox: true });
+  }
+  if (o.notes) s.addNotes(o.notes);
+}
+
+function sCode(D, o) {
+  const s = D.slide(); s.addText(o.title, { placeholder: "title" });
+  const gap = 0.35, cw = (W - 2 * MX - gap) / 2, y = 1.5, h = o.note ? 4.15 : 5.1;
+  [o.left, o.right].forEach((c, i) => {
+    const x = MX + i * (cw + gap);
+    s.addShape(D.pres.shapes.ROUNDED_RECTANGLE, { x, y, w: cw, h, rectRadius: 0.06, fill: { color: "0F1B2D" }, line: { type: "none" }, objectName: "codigo" });
+    s.addText(c.h, { x: x + 0.25, y: y + 0.12, w: cw - 0.5, h: 0.45, fontSize: 14, bold: true, color: D.C.accent2, margin: 0, isTextBox: true });
+    s.addText(c.code, { x: x + 0.25, y: y + 0.6, w: cw - 0.5, h: h - 0.75, fontSize: c.size || 12.5, color: "E6EDF3", fontFace: "Consolas", valign: "top", margin: 0, isTextBox: true });
+  });
+  if (o.note) {
+    s.addShape(D.pres.shapes.ROUNDED_RECTANGLE, { x: MX, y: 5.8, w: W - 2 * MX, h: 0.85, rectRadius: 0.08, fill: { color: "FFF4D6" }, line: { type: "none" }, objectName: "nota" });
+    s.addText([{ text: "Clave: ", options: { bold: true, color: D.C.text2 } }, { text: o.note, options: { color: D.C.text1 } }], { x: MX + 0.25, y: 5.8, w: W - 2 * MX - 0.5, h: 0.85, fontSize: 14, valign: "middle", margin: 0, isTextBox: true });
+  }
+  if (o.notes) s.addNotes(o.notes);
+}
+
 async function save(D, file) {
   await D.pres.writeFile({ fileName: file });
   await applyTheme(file, THEME);
   console.log("OK", file);
 }
 
-module.exports = { newDeck, sTitle, sSection, sAgenda, sCards, sFlow, sFormula, sChart, sTable, sCompare, sStats, sQuestion, sLab, sTakeaways, sImage, save, HEX, PCT, PCT1 };
+module.exports = { newDeck, sTitle, sSection, sAgenda, sCards, sFlow, sFormula, sChart, sTable, sCompare, sStats, sQuestion, sLab, sTakeaways, sImage, sTimeline, sCode, save, HEX, PCT, PCT1 };
