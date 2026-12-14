@@ -1,6 +1,7 @@
 from nbhelper import build, SETUP
 import sys
 M5 = sys.argv[1]
+EXEC = len(sys.argv) < 3 or sys.argv[2] != "noexec"
 
 cells = [
 ("md", """
@@ -21,6 +22,8 @@ cells = [
 | 4 | 15 min | Benchmarks |
 | 5 | 30 min | Embeddings, texto y grafos |
 | 6 | 10 min | Ejercicios |
+
+**Datos:** las mismas 31 variables (17 numéricas, 11 categóricas y 3 de alta cardinalidad) y la misma partición temporal que la sesión 4 del Módulo 4 (entrenamiento 2022-2023, validación 2024, prueba 2025), de modo que los resultados son directamente comparables.
 """),
 ("code", SETUP + """
 import time, json, xgboost as xgb, catboost
@@ -33,9 +36,10 @@ app["EDAD"] = -app.DAYS_BIRTH / 365.25
 app["RCI"] = app.AMT_ANNUITY / (app.AMT_INCOME_TOTAL / 12)
 app["ANTIG"] = np.where(app.DAYS_EMPLOYED == 365243, np.nan, -app.DAYS_EMPLOYED / 365.25)
 app["PENSIONISTA"] = (app.DAYS_EMPLOYED == 365243).astype(int)
-NUM = ["EXT_SOURCE_1", "EXT_SOURCE_2", "EXT_SOURCE_3", "EDAD", "RCI", "ANTIG", "PENSIONISTA", "AMT_INCOME_TOTAL", "AMT_CREDIT",
-       "AMT_REQ_CREDIT_BUREAU_YEAR", "REGION_RATING_CLIENT", "CNT_CHILDREN"]
-CAT = ["NAME_INCOME_TYPE", "NAME_EDUCATION_TYPE", "OCCUPATION_TYPE", "CODE_GENDER", "CANAL", "ORGANIZATION_TYPE", "AGENCIA_ID", "EMPLEADOR_ID", "COMERCIO_ALIADO"]
+app["CREDITO_INGRESO"] = app.AMT_CREDIT / app.AMT_INCOME_TOTAL; app["PLAZO_APROX"] = app.AMT_CREDIT / app.AMT_ANNUITY; app["LTV"] = app.AMT_CREDIT / app.AMT_GOODS_PRICE
+NUM = ["EXT_SOURCE_1", "EXT_SOURCE_2", "EXT_SOURCE_3", "EDAD", "RCI", "ANTIG", "PENSIONISTA", "AMT_INCOME_TOTAL", "AMT_CREDIT", "AMT_ANNUITY",
+       "AMT_GOODS_PRICE", "CREDITO_INGRESO", "PLAZO_APROX", "LTV", "AMT_REQ_CREDIT_BUREAU_YEAR", "REGION_RATING_CLIENT", "CNT_CHILDREN"]      # las 17 numéricas de M4 S4
+CAT = ["NAME_CONTRACT_TYPE", "CODE_GENDER", "FLAG_OWN_CAR", "FLAG_OWN_REALTY", "NAME_INCOME_TYPE", "NAME_EDUCATION_TYPE", "NAME_FAMILY_STATUS", "NAME_HOUSING_TYPE", "OCCUPATION_TYPE", "ORGANIZATION_TYPE", "CANAL", "AGENCIA_ID", "EMPLEADOR_ID", "COMERCIO_ALIADO"]   # las mismas 31 variables de M4 S4
 for c in CAT: app[c] = app[c].fillna("Sin dato").astype(str)
 F = NUM + CAT
 tr = app[app.FECHA_SOLICITUD < "2024-01"].reset_index(drop=True)
@@ -126,7 +130,7 @@ res_grid = pd.DataFrame(filas).set_index("configuración")
 display(res_grid.style.format({"árboles": "{:.0f}", "log-loss valid.": "{:.4f}", "AUC 2025": "{:.4f}", "segundos": "{:.1f}"}).background_gradient(subset=["AUC 2025"], cmap="Greens"))
 """),
 ("md", """
-**Lectura:** CatBoost es poco sensible a sus hiperparámetros: todas las variaciones quedan dentro de unos ±0,4 puntos de AUC. Es una de sus fortalezas más citadas (y la razón por la que en benchmarks rinde bien *sin tuning*). Más regularización L2 ayuda un poco; los árboles no simétricos (`Depthwise`, `Lossguide`) entrenan más rápido pero rinden algo menos, coherente con el efecto regularizador de la simetría; y `one_hot_max_size` alto empeora: pasar AGENCIA_ID (180 niveles) a one-hot desperdicia la información que las CTR capturan.
+**Lectura:** CatBoost es poco sensible a sus hiperparámetros: salvo los cambios de estructura, todas las variaciones quedan dentro de unos ±0,2 puntos de AUC (0,794-0,797). Es una de sus fortalezas más citadas (y la razón por la que en benchmarks rinde bien *sin tuning*). Más regularización L2 o árboles menos profundos ayudan un poco (log-loss de validación 0,2221-0,2225 frente a 0,2237); una temperatura bayesiana alta empeora (0,787); los árboles no simétricos (`Depthwise`, `Lossguide`) entrenan unas 3 veces más rápido pero pierden 0,5-0,7 puntos de AUC, coherente con el efecto regularizador de la simetría; y `one_hot_max_size` alto empeora: pasar AGENCIA_ID (180 niveles) a one-hot desperdicia la información que las CTR capturan.
 
 ## 3. CatBoost para PD: monotonicidad, calibración y SHAP
 """),
@@ -159,7 +163,7 @@ print("Suma de SHAP + base = log-odds predicho:", np.allclose(shap.sum(1), m_mon
 contrib.loc[contrib.abs().max(axis=1).sort_values(ascending=False).index[:8]].style.format("{:+.3f}")
 """),
 ("md", """
-**Lectura:** las mismas herramientas de gobierno del Módulo 4 existen en CatBoost: restricciones monotónicas (aquí cuestan unos 0,3 puntos de AUC a cambio de un comportamiento defendible), recalibración del nivel de la PD para un año más benigno y SHAP exacto con la propiedad de aditividad. Las categóricas de alta cardinalidad (EMPLEADOR_ID, AGENCIA_ID) aparecen directamente como contribuciones, lo que facilita las razones de rechazo.
+**Lectura:** las mismas herramientas de gobierno del Módulo 4 existen en CatBoost: restricciones monotónicas (aquí cuestan unos 0,45 puntos de AUC, de 0,796 a 0,791, a cambio de un comportamiento defendible), recalibración del nivel de la PD para un año más benigno y SHAP exacto con la propiedad de aditividad. Las categóricas de alta cardinalidad (EMPLEADOR_ID, AGENCIA_ID) aparecen directamente como contribuciones, lo que facilita las razones de rechazo.
 
 ### Comparación final fuera de tiempo
 """),
@@ -176,11 +180,14 @@ mx = xgb.XGBClassifier(n_estimators=3000, learning_rate=0.03, max_depth=4, min_c
                        eval_metric="logloss", enable_categorical=True).fit(xc(tr), tr.TARGET, eval_set=[(xc(va), va.TARGET)], verbose=False)
 reg("XGBoost (categóricas nativas)", mx.predict_proba(xc(te))[:, 1], time.time() - t0_)
 comp = pd.DataFrame(filas).set_index("modelo")
-comp.loc["Scorecard logístico (Módulo 3)"] = [0.7716, 0.5432, 0.1973, np.nan]
+# Referencias de M4 S4: mismas 31 variables y misma prueba 2025
+comp.loc["Scorecard WoE estándar (M4 S4)"] = [0.7776, 0.5552, 0.1959, np.nan]
+comp.loc["Scorecard WoE + target statistics (M4 S4)"] = [0.7990, 0.5981, 0.1889, np.nan]
+comp.loc["XGBoost + TS K-fold, ajustado y monotónico (M4 S4)"] = [0.8011, 0.6021, 0.1896, np.nan]
 comp.style.format({"AUC 2025": "{:.4f}", "Gini": "{:.4f}", "log-loss": "{:.4f}", "segundos": "{:.1f}"}, na_rep="—")
 """),
 ("md", """
-**Lectura:** sin las categóricas de alta cardinalidad, CatBoost queda en el nivel del scorecard y de XGBoost (~0,77). La ventaja de **~2 puntos de AUC** viene casi entera de extraer información de empleador, agencia y comercio con target statistics ordenadas. Si una cartera no tiene categóricas ricas, no hay que esperar milagros; si las tiene, CatBoost es la forma más segura de aprovecharlas.
+**Lectura:** con las mismas 31 variables y la misma prueba 2025 que el Módulo 4, CatBoost con las categóricas en bruto llega a **0,796**, 2 puntos por encima de XGBoost con categóricas nativas (0,776) y del scorecard WoE estándar (0,778). Sin ninguna categórica cae a 0,750: la ventaja viene casi entera de extraer información de empleador, agencia y comercio con target statistics ordenadas. La comparación con el Módulo 4 completa la lectura: cuando a XGBoost o al scorecard se les **entregan** target statistics bien construidas (K-fold), llegan a 0,801 y 0,799, a la par de CatBoost. CatBoost no tiene un poder predictivo mágico: hace por defecto, y sin fuga, lo que con los otros modelos hay que construir a mano. Si una cartera no tiene categóricas ricas, no hay que esperar milagros.
 
 ## 4. Benchmarks independientes: XGBoost vs. CatBoost
 
@@ -239,7 +246,7 @@ print("Posición de EMB_TRANSACC en la importancia:", int(imp_e.index[imp_e["Fea
 display(imp_e.head(8))
 """),
 ("md", """
-**Lectura:** con una señal débil, el embedding aporta +0,2 puntos de AUC y queda como la 8.ª variable más importante. CatBoost aplicó por defecto los calcers LDA y KNN sin ningún preprocesamiento.
+**Lectura:** CatBoost aplicó por defecto los calcers LDA y KNN sin ningún preprocesamiento, y el embedding queda como la **4.ª** variable más importante. Pero el AUC 2025 **baja** de 0,796 a 0,791: con una señal débil y 31 variables ya informativas, las variables derivadas del embedding se ajustan al ruido del entrenamiento. Es un buen recordatorio: la importancia mide cuánto **usa** el modelo una variable, no cuánto **aporta** fuera de muestra. Toda variable nueva se valida fuera de tiempo.
 
 ### 5.2 Variables de texto
 
@@ -303,7 +310,7 @@ print("Variables agregadas creadas:", sum("Aggregated" in f for f in m_g.feature
 m_g.get_feature_importance(prettified=True).head(8)
 """),
 ("md", """
-**Lectura:** el grafo crea 3 variables (media, mínimo y máximo de los vecinos) por cada variable numérica. Con una red **aleatoria** no aporta nada (incluso agrega ruido); con **homofilia**, la media del score externo de los contactos (`MeanAggregated for float EXT_SOURCE_2`) aparece entre las variables más importantes y el AUC sube casi 1 punto (0,792 → 0,802): el riesgo de los contactos informa sobre el riesgo propio. El valor del grafo depende enteramente de que la red tenga homofilia; hay que verificarlo antes de usarlo.
+**Lectura:** el grafo crea 3 variables (media, mínimo y máximo de los vecinos) por cada variable numérica. Con una red **aleatoria** no aporta nada (incluso agrega ruido: 0,794 → 0,790); con **homofilia**, el mínimo y la media del score externo de los contactos (`MinAggregated` y `MeanAggregated for float EXT_SOURCE_2`) aparecen entre las variables más importantes y el AUC sube 1 punto (0,794 → 0,804): el riesgo de los contactos informa sobre el riesgo propio. El valor del grafo depende enteramente de que la red tenga homofilia; hay que verificarlo antes de usarlo.
 
 **Cuidados en crédito:** (1) la red debe construirse solo con información disponible **antes** de la decisión; (2) cuidado con la fuga: las variables de los vecinos no deben incorporar sus desenlaces futuros; (3) el uso de redes de relaciones exige revisar la **equidad**, la explicabilidad ante el cliente y la normativa de protección de datos personales. Requisitos técnicos verificados en esta versión: `group_id` con grupos contiguos y datos como arreglo de NumPy (con DataFrames de pandas falla), y el grafo es necesario también para predecir.
 
@@ -319,4 +326,4 @@ m_g.get_feature_importance(prettified=True).head(8)
 build(f"{M5}/notebooks/M05_S02_CatBoost_Arboles_Simetricos_Benchmarks_e_Innovaciones.ipynb",
       "Módulo 5 · Sesión 2: CatBoost: árboles simétricos, regularización, benchmarks e innovaciones",
       "Laboratorio: árbol simétrico desde el JSON, hiperparámetros, monotonicidad, calibración, SHAP, comparación con XGBoost; embeddings, texto y graph features",
-      cells)
+      cells, execute=EXEC)

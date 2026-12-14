@@ -67,7 +67,7 @@ const circle = (s, D, x, y, d, txt, fill, color) => {
 const card = (s, D, x, y, w, h, fill) => s.addShape(D.pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.08, fill: { color: fill || D.C.background2 }, line: { type: "none" }, objectName: "tarjeta" });
 const bullets = (items, size, color) => items.map((t, i) => {
   const runs = typeof t === "string" ? [{ text: t }] : t;
-  return runs.map((r, j) => ({ text: r.text, options: { ...(r.options || {}), bullet: j === 0 ? { indent: 16 } : undefined, fontSize: size || 16, color: color, breakLine: j === runs.length - 1 && i < items.length - 1, paraSpaceAfter: 8 } }));
+  return runs.map((r, j) => ({ text: r.text, options: { fontSize: size || 16, color: color, paraSpaceAfter: 8, ...(r.options || {}), bullet: j === 0 ? { indent: 16 } : undefined, breakLine: j === runs.length - 1 && i < items.length - 1 } }));
 }).flat();
 
 // -------------------------------------------------------------- tipos de diapositiva
@@ -337,9 +337,24 @@ function sCode(D, o) {
   if (o.notes) s.addNotes(o.notes);
 }
 
+// pptxgenjs escribe un <a:pPr> por cada run; en párrafos con varios runs (p. ej. etiqueta en negrita + texto)
+// el último pPr (sin viñeta) anula al primero. Se deja solo el primer pPr de cada párrafo.
+async function fixMultiRunParagraphs(file) {
+  const JSZip = require("jszip"), fs = require("fs");
+  const zip = await JSZip.loadAsync(fs.readFileSync(file));
+  const PPR = /<a:pPr\b[^>]*\/>|<a:pPr\b[^>]*>[\s\S]*?<\/a:pPr>/g;
+  for (const name of Object.keys(zip.files).filter(n => /^ppt\/slides\/slide\d+\.xml$/.test(n))) {
+    const xml = await zip.file(name).async("string");
+    const out = xml.replace(/<a:p>([\s\S]*?)<\/a:p>/g, (m, inner) => { let k = 0; return "<a:p>" + inner.replace(PPR, x => (k++ === 0 ? x : "")) + "</a:p>"; });
+    zip.file(name, out);
+  }
+  fs.writeFileSync(file, await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
+}
+
 async function save(D, file) {
   await D.pres.writeFile({ fileName: file });
   await applyTheme(file, THEME);
+  await fixMultiRunParagraphs(file);
   console.log("OK", file);
 }
 

@@ -1,6 +1,7 @@
 from nbhelper import build, SETUP
 import sys
 M5 = sys.argv[1]
+EXEC = len(sys.argv) < 3 or sys.argv[2] != "noexec"
 
 cells = [
 ("md", """
@@ -15,6 +16,8 @@ Entender **por qué y cómo** CatBoost trata las variables categóricas y corrig
 5. **Prediction shift**: el teorema 1 del paper, verificado por simulación.
 6. **Ordered boosting** (algoritmo 1) y su versión práctica; modos *Plain* y *Ordered* de CatBoost.
 7. CatBoost en la cartera: combinaciones de categóricas, CTR y comparación con XGBoost.
+
+**Datos:** las mismas 31 variables y la misma partición que la sesión 4 del Módulo 4 (17 numéricas, 11 categóricas de baja cardinalidad y 3 de alta cardinalidad; entrenamiento 2022-2023, validación 2024, prueba 2025), para que las cifras de ambos módulos sean comparables. La diferencia es que aquí las tres variables de alta cardinalidad entran **en bruto**: el objetivo de la sesión es ver cómo se codifican.
 
 | Bloque | Tiempo | Contenido |
 |---|---|---|
@@ -36,10 +39,11 @@ app["EDAD"] = -app.DAYS_BIRTH / 365.25
 app["RCI"] = app.AMT_ANNUITY / (app.AMT_INCOME_TOTAL / 12)
 app["ANTIG"] = np.where(app.DAYS_EMPLOYED == 365243, np.nan, -app.DAYS_EMPLOYED / 365.25)
 app["PENSIONISTA"] = (app.DAYS_EMPLOYED == 365243).astype(int)
-NUM = ["EXT_SOURCE_1", "EXT_SOURCE_2", "EXT_SOURCE_3", "EDAD", "RCI", "ANTIG", "PENSIONISTA", "AMT_INCOME_TOTAL", "AMT_CREDIT",
-       "AMT_REQ_CREDIT_BUREAU_YEAR", "REGION_RATING_CLIENT", "CNT_CHILDREN"]
+app["CREDITO_INGRESO"] = app.AMT_CREDIT / app.AMT_INCOME_TOTAL; app["PLAZO_APROX"] = app.AMT_CREDIT / app.AMT_ANNUITY; app["LTV"] = app.AMT_CREDIT / app.AMT_GOODS_PRICE
+NUM = ["EXT_SOURCE_1", "EXT_SOURCE_2", "EXT_SOURCE_3", "EDAD", "RCI", "ANTIG", "PENSIONISTA", "AMT_INCOME_TOTAL", "AMT_CREDIT", "AMT_ANNUITY",
+       "AMT_GOODS_PRICE", "CREDITO_INGRESO", "PLAZO_APROX", "LTV", "AMT_REQ_CREDIT_BUREAU_YEAR", "REGION_RATING_CLIENT", "CNT_CHILDREN"]      # las 17 numéricas de M4 S4
 ALTA = ["AGENCIA_ID", "EMPLEADOR_ID", "COMERCIO_ALIADO"]                       # alta cardinalidad
-BAJA = ["NAME_INCOME_TYPE", "NAME_EDUCATION_TYPE", "OCCUPATION_TYPE", "CODE_GENDER", "CANAL", "ORGANIZATION_TYPE"]
+BAJA = ["NAME_CONTRACT_TYPE", "CODE_GENDER", "FLAG_OWN_CAR", "FLAG_OWN_REALTY", "NAME_INCOME_TYPE", "NAME_EDUCATION_TYPE", "NAME_FAMILY_STATUS", "NAME_HOUSING_TYPE", "OCCUPATION_TYPE", "ORGANIZATION_TYPE", "CANAL"]   # las 11 categóricas de baja cardinalidad de M4 S4
 CAT = BAJA + ALTA
 for c in CAT: app[c] = app[c].fillna("Sin dato").astype(str)
 F = NUM + CAT
@@ -180,7 +184,7 @@ res_xgb_ts = pd.DataFrame(filas).set_index("TS")
 display(res_xgb_ts.style.format({"árboles": "{:.0f}", "AUC entrenamiento": "{:.4f}", "AUC validación 2024": "{:.4f}", "AUC prueba 2025": "{:.4f}"}))
 """),
 ("md", """
-**Lectura:** con TS greedy el modelo se apoya en una variable que "conoce" el target en entrenamiento: AUC de entrenamiento altísimo, early stopping temprano y **3,5 puntos menos** de AUC fuera de tiempo. Con K-fold u ordenada el resultado es prácticamente el mismo y muy superior. Es la versión en crédito de la tabla 4 del paper:
+**Lectura:** con TS greedy el modelo se apoya en una variable que "conoce" el target en entrenamiento: AUC de entrenamiento altísimo, early stopping temprano y **2,8 puntos menos** de AUC fuera de tiempo (0,770 frente a 0,797-0,798). Con K-fold u ordenada el resultado es prácticamente el mismo y muy superior. Es la versión en crédito de la tabla 4 del paper:
 
 | Dataset (paper) | Greedy | Holdout | Leave-one-out |
 |---|---|---|---|
@@ -258,7 +262,7 @@ peq.loc["promedio"] = peq.mean()
 display(peq.style.format("{:.4f}"))
 """),
 ("md", """
-**Lectura:** con 2 000 clientes el modo Ordered mejora el AUC en 3 de las 5 muestras (+0,15 pp en promedio) con un log-loss prácticamente igual: una ganancia pequeña, del mismo orden que la tabla 3 del paper (entre −0,6 % y +3,9 % de log-loss según el dataset). Con la cartera completa la diferencia desaparece, y el modo Ordered es más lento.
+**Lectura:** con 2 000 clientes el modo Ordered mejora el AUC en 4 de las 5 muestras (+0,38 pp en promedio) con un log-loss prácticamente igual: una ganancia pequeña, del mismo orden que la tabla 3 del paper (entre −0,6 % y +3,9 % de log-loss según el dataset). Con la cartera completa la diferencia desaparece, y el modo Ordered es más lento.
 
 ## 5. CatBoost en la cartera completa
 
@@ -294,8 +298,8 @@ display(comp.style.format({"árboles": "{:.0f}", "AUC 2025": "{:.4f}", "log-loss
 ("md", """
 **Lectura:**
 - CatBoost con las categóricas en bruto supera a XGBoost con categóricas nativas por casi 2 puntos de AUC, sin preprocesamiento. El tratamiento nativo de XGBoost particiona por subconjuntos de categorías y sobreajusta con 3 000 empleadores; quitar EMPLEADOR_ID solo le resta 0,3 puntos: **no logra extraer su información**.
-- Pero **XGBoost con TS ordenada** alcanza a CatBoost (incluso lo supera ligeramente, 0,798 vs. 0,795): la ventaja no es "magia" del algoritmo, sino un **tratamiento correcto de las categóricas**. CatBoost la ofrece por defecto, sin riesgo de fuga y sin código adicional; con otras librerías hay que implementarla (y es fácil hacerlo mal, como mostró la TS greedy).
-- Los modos Plain y Ordered dan resultados equivalentes con 30 000 clientes; Ordered tarda más.
+- Pero **XGBoost con TS ordenada** alcanza a CatBoost (incluso lo supera ligeramente, 0,798 vs. 0,795), igual que en la sesión 4 del Módulo 4, donde XGBoost con TS por K-fold, ajustado y monotónico, llegó a 0,801 con estas mismas 31 variables: la ventaja no es "magia" del algoritmo, sino un **tratamiento correcto de las categóricas**. CatBoost la ofrece por defecto, sin riesgo de fuga y sin código adicional; con otras librerías hay que implementarla (y es fácil hacerlo mal, como mostró la TS greedy).
+- Los modos Plain y Ordered dan resultados equivalentes con 30 000 clientes (0,795 en ambos); Ordered tarda más del doble.
 """),
 ("code", """
 m = modelos["Plain"]
@@ -327,4 +331,4 @@ print("max_ctr_complexity:", pr.get("max_ctr_complexity"), "| one_hot_max_size:"
 build(f"{M5}/notebooks/M05_S01_CatBoost_Target_Statistics_y_Ordered_Boosting.ipynb",
       "Módulo 5 · Sesión 1: CatBoost: variables categóricas, target statistics y ordered boosting",
       "Laboratorio: TS greedy, holdout, leave-one-out y ordenada desde cero; teorema 1 por simulación; Plain vs. Ordered; CatBoost vs. XGBoost",
-      cells)
+      cells, execute=EXEC)

@@ -51,8 +51,8 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
   L.sSection(D, { num: 3, title: "Efecto en un modelo de PD", sub: "Lo que importa es lo que aprende el boosting" });
   L.sTable(D, { title: "XGBoost con tres codificaciones de las categóricas de alta cardinalidad", colW: [2.4, 1.4, 2.0, 2.1, 1.9], rowH: 0.62, fsize: 15, w: 9.8,
     header: ["TS", "Árboles", "AUC entrenamiento", "AUC validación 2024", "AUC prueba 2025"],
-    rows: [[B("Greedy", L.HEX.crimson), "159", B("0,893", L.HEX.crimson), "0,754", "0,764"], ["K-fold (5)", "344", "0,854", "0,790", B("0,799", L.HEX.green)], [B("Ordenada", L.HEX.green), "401", "0,856", "0,790", B("0,798", L.HEX.green)]],
-    side: ["Con TS greedy el modelo confía en una variable que \"conoce\" el target", "Early stopping temprano y 3,5 puntos menos de AUC fuera de tiempo", "K-fold y ordenada: el mismo resultado, muy superior"],
+    rows: [[B("Greedy", L.HEX.crimson), "250", B("0,904", L.HEX.crimson), "0,761", "0,770"], ["K-fold (5)", "312", "0,856", "0,790", B("0,797", L.HEX.green)], [B("Ordenada", L.HEX.green), "314", "0,851", "0,792", B("0,798", L.HEX.green)]],
+    side: ["Con TS greedy el modelo confía en una variable que \"conoce\" el target", "Early stopping temprano y 2,8 puntos menos de AUC fuera de tiempo", "K-fold y ordenada: el mismo resultado, muy superior"],
     note: "Mismo XGBoost (prof. 4, η = 0,03, submuestreo 0,8) para las tres; AGENCIA_ID, EMPLEADOR_ID y COMERCIO_ALIADO codificadas con TS (a = 10)." });
   L.sTable(D, { title: "El paper: la TS ordenada gana en todos los datasets (tabla 4)", colW: [2.6, 2.4, 2.4, 2.6], rowH: 0.55, fsize: 15, w: 10.0,
     header: ["Dataset", "Greedy", "Holdout", "Leave-one-out"],
@@ -72,8 +72,8 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
   ], note: "en la librería, boosting_type=\"Ordered\"; \"Plain\" es el boosting estándar, pero con TS ordenadas para las categóricas." });
   L.sTable(D, { title: "Plain vs. Ordered: la ganancia aparece en muestras pequeñas", colW: [2.0, 1.9, 1.9, 1.9, 1.9], rowH: 0.5, fsize: 15, w: 9.6,
     header: ["Muestra de 2 000", "AUC Plain", "AUC Ordered", "Log-loss Plain", "Log-loss Ordered"],
-    rows: [["1", "0,753", "0,749", "0,2012", "0,2032"], ["2", "0,739", "0,741", "0,2071", "0,2064"], ["3", "0,745", "0,745", "0,2011", "0,2018"], ["4", "0,745", "0,749", "0,2051", "0,2050"], ["5", "0,742", "0,748", "0,2020", "0,2014"], [B("Promedio"), B("0,7448"), B("0,7463", L.HEX.green), "0,2033", "0,2035"]],
-    side: ["Ordered mejora el AUC en 3 de 5 muestras (+0,15 pp en promedio)", "Paper (tabla 3): mayores ganancias en datasets pequeños (KDD Internet, Adult)", "Con 30 000 clientes: Plain 0,795 vs. Ordered 0,793, y Ordered tarda ~40 % más"] });
+    rows: [["1", "0,752", "0,749", "0,2012", "0,2024"], ["2", "0,734", "0,742", "0,2052", "0,2058"], ["3", "0,744", "0,745", "0,2009", "0,2012"], ["4", "0,740", "0,750", "0,2057", "0,2036"], ["5", "0,741", "0,744", "0,2026", "0,2018"], [B("Promedio"), B("0,7421"), B("0,7459", L.HEX.green), "0,2031", "0,2030"]],
+    side: ["Ordered mejora el AUC en 4 de 5 muestras (+0,38 pp en promedio)", "Paper (tabla 3): mayores ganancias en datasets pequeños (KDD Internet, Adult)", "Con 30 000 clientes: Plain 0,795 y Ordered 0,795; Ordered tarda más del doble"] });
 
   L.sSection(D, { num: 5, title: "CatBoost en la cartera", sub: "Categóricas en bruto, sin preprocesamiento" });
   L.sCards(D, { title: "Qué hace CatBoost con cada categórica", cols: 2, cards: [
@@ -82,13 +82,13 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
     { h: "Varias permutaciones", t: ["Reducen la varianza de las TS de los primeros clientes", "permutation_count = 4 por defecto"] },
     { h: "One-hot solo si conviene", t: ["one_hot_max_size = 2: solo binarias van con one-hot", "El resto, con CTR"] },
   ] });
-  L.sTable(D, { title: "Comparación fuera de tiempo 2025", colW: [4.6, 1.5, 1.8, 1.9, 1.6], rowH: 0.6, fsize: 15, w: 11.4,
+  L.sTable(D, { title: "Comparación 2025 con las 31 variables de M4 S4", colW: [4.6, 1.5, 1.8, 1.9, 1.6], rowH: 0.52, fsize: 14, w: 11.4,
     header: ["Modelo", "Árboles", "AUC 2025", "Log-loss 2025", "Segundos"],
-    rows: [[B("CatBoost (Plain), categóricas en bruto", L.HEX.green), "494", B("0,795"), "0,191", "24"], ["CatBoost (Ordered)", "378", "0,793", "0,191", "34"], ["XGBoost, categóricas nativas", "187", "0,775", "0,196", "3"], ["XGBoost sin EMPLEADOR_ID", "258", "0,772", "0,197", "3"], [B("XGBoost + TS ordenada (propia)", L.HEX.green), "401", B("0,798"), "—", "—"], ["Scorecard logístico (Módulo 3)", "—", "0,772", "0,197", "—"]],
+    rows: [[B("CatBoost (Plain), categóricas en bruto", L.HEX.green), "464", B("0,795"), "0,191", "39"], ["CatBoost (Ordered)", "751", "0,795", "0,191", "100"], ["XGBoost, categóricas nativas", "182", "0,776", "0,195", "4"], ["XGBoost sin EMPLEADOR_ID", "250", "0,773", "0,197", "5"], [B("XGBoost + TS ordenada (propia)", L.HEX.green), "314", B("0,798"), "—", "—"], ["XGBoost + TS K-fold, ajustado (M4 S4)", "903", "0,801", "0,190", "23"], ["Scorecard WoE estándar (M4 S4)", "—", "0,778", "0,196", "—"]],
     note: "La ventaja no es magia del algoritmo: es un tratamiento correcto de las categóricas. CatBoost lo trae por defecto y sin riesgo de fuga; con otras librerías hay que programarlo (y es fácil hacerlo mal).",
-    notes: "XGBoost con categóricas nativas particiona por subconjuntos de niveles y no logra extraer la información de 2 881 empleadores: quitarlo solo le resta 0,3 puntos. Con una TS ordenada bien hecha, XGBoost alcanza e incluso supera ligeramente a CatBoost." });
+    notes: "XGBoost con categóricas nativas particiona por subconjuntos de niveles y no logra extraer la información de 2 881 empleadores: quitarlo solo le resta 0,3 puntos. Con una TS ordenada bien hecha, XGBoost alcanza e incluso supera ligeramente a CatBoost; en M4 S4, con TS por K-fold y ajuste, llegó a 0,801 con las mismas 31 variables." });
   L.sImage(D, { title: "Importancia e interacciones en CatBoost", img: IMG + "c16_1.png",
-    points: ["EMPLEADOR_ID pasa a ser la segunda variable más importante", "Interacciones fuertes: EXT2 × agencia, EXT2 × empleador", "Cuidado: la TS de un empleador cambia en el tiempo → recalcular y monitorear su PSI (Módulo 12)", "Revisar equidad: la agencia puede actuar como proxy geográfico"] });
+    points: ["EMPLEADOR_ID pasa a ser la segunda variable más importante", "Interacciones más fuertes: EXT2 × EXT3, EXT2 × agencia, EXT2 × empleador", "Cuidado: la TS de un empleador cambia en el tiempo → recalcular y monitorear su PSI (Módulo 12)", "Revisar equidad: la agencia puede actuar como proxy geográfico"] });
   L.sQuestion(D, { q: "Un analista reporta que la tasa de malos por agencia, calculada con toda la base de desarrollo, eleva el AUC de entrenamiento de 0,78 a 0,86. ¿Qué le preguntarías antes de aprobar la variable?",
     hint: "¿cómo se calculó la tasa (greedy, K-fold, ordenada)?, ¿cuál es el AUC fuera de tiempo?, ¿qué pasa con las agencias nuevas o pequeñas?, ¿cómo se actualizará en producción?" });
 
