@@ -111,6 +111,15 @@ const G = L.HEX.green, R = L.HEX.crimson;
       ["9", "A", "0", "0,383", "0,460", "0,460", "4"], ["10", "C", "0", "0,100", "0,150", "0,150", "1"]],
     side: ["Greedy: A = (2 + 0,3)/(5 + 1) = 0,383 para todos, con su propio target", "Leave-one-out: dentro de A los malos reciben 0,26 y los buenos 0,46: separación perfecta al revés", "Ordenada: el cliente 5 ve a 1, 2 y 4 (un malo de tres): (1 + 0,3)/(3 + 1) = 0,325", "El primero de cada empleador recibe el prior"],
     notes: "Ejercicio en vivo: pedir a los alumnos que calculen la TS ordenada del cliente 9 (empleador A, previos 1, 2, 4 y 5: dos malos de cuatro): (2 + 0,3)/(4 + 1) = 0,46." });
+  L.sSteps(D, { title: "Calculémoslo juntos: la TS ordenada",
+    datos: { h: "Empleador A, en el orden de la permutación", lines: ["Cliente 1: malo · 2: bueno · 4: bueno · 5: malo · 9: bueno", "Prior p = 0,3 y peso a = 1", "TS = (malos previos + a·p) / (clientes previos + a)"] },
+    steps: [
+      { label: "Cliente 1: no hay nadie antes", tex: "\\text{TS}_1 = \\frac{0 + 0{,}3}{0 + 1} = 0{,}30" },
+      { label: "Cliente 2: ve al cliente 1 (malo)", tex: "\\text{TS}_2 = \\frac{1 + 0{,}3}{1 + 1} = 0{,}65" },
+      { label: "Cliente 5: ve a 1, 2 y 4 (un malo)", tex: "\\text{TS}_5 = \\frac{1 + 0{,}3}{3 + 1} = 0{,}325" },
+      { label: "Cliente 9: ve a 1, 2, 4 y 5 (dos malos)", tex: "\\text{TS}_9 = \\frac{2 + 0{,}3}{4 + 1} = 0{,}46" },
+      { label: "Greedy, para comparar (usa su propio target)", tex: "\\text{TS}_{\\text{greedy}} = \\frac{2 + 0{,}3}{5 + 1} = 0{,}383" } ],
+    result: "La TS ordenada nunca usa el target del propio cliente: solo el de quienes vinieron antes." });
   L.sImage(D, { title: "La TS ordenada solo mira \"el pasado\" de una permutación", img: IMG + "diag_permutacion.png",
     points: ["Se ordena a los clientes al azar (σ); para cada cliente, \"el pasado\" son los anteriores en σ", "Su TS usa solo los malos y clientes previos de su mismo nivel; nunca su propio target", "Con todos los datos y sin fuga: cumple P1 y P2", "La misma permutación se usa después para el boosting (sección 4)"] });
   L.sImage(D, { title: "El prior: cuánto se encoge cada empleador", img: IMG + "c13_1.png",

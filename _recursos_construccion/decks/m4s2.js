@@ -111,6 +111,14 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
   L.sFormula(D, { title: "Por qué promediar funciona, y hasta dónde", formula: "Var( (1/B) Σ_b f̂_b(x) ) = ρσ² + (1 − ρ) σ² / B", tex: "\\text{Var}\\Big(\\frac{1}{B}\\sum_b \\hat f_b(x)\\Big) = \\rho\\,\\sigma^2 + \\frac{1-\\rho}{B}\\,\\sigma^2", fsize: 30,
     where: [["f̂_b", "Árbol profundo entrenado en la muestra bootstrap b"], ["σ²", "Varianza de un árbol individual"], ["ρ", "Correlación entre las predicciones de dos árboles"], ["Sesgo", "E[promedio] = E[un árbol]: el sesgo no cambia"], ["B → ∞", "El segundo término desaparece; queda el piso ρσ²"]],
     example: { h: "Conexión con la sección 1", t: ["Bagging ataca la varianza, no el sesgo", "Por eso se promedian árboles profundos (bajo sesgo)", "Promediar logísticas no ayuda: su error es sesgo", "Para bajar el piso hay que reducir ρ → random forest"] } });
+  L.sSteps(D, { title: "Calculémoslo juntos: la varianza de un promedio de árboles",
+    datos: { h: "Supuestos", lines: ["B árboles", "Cada uno con varianza σ²", "Correlación ρ entre dos árboles cualesquiera", "En la cartera: ρ = 0,42"] },
+    steps: [
+      { label: "Varianza de un promedio", tex: "\\text{Var}\\Big(\\frac1B\\sum_b \\hat f_b\\Big) = \\frac{1}{B^2}\\Big[\\sum_b \\text{Var}(\\hat f_b) + \\sum_{b\\neq c} \\text{Cov}(\\hat f_b, \\hat f_c)\\Big]" },
+      { label: "Sustituyo varianzas y covarianzas", tex: "= \\frac{1}{B^2}\\big[B\\sigma^2 + B(B-1)\\rho\\sigma^2\\big]" },
+      { label: "Simplifico", tex: "= \\rho\\sigma^2 + \\frac{1-\\rho}{B}\\,\\sigma^2" },
+      { label: "Con muchos árboles", tex: "B \\to \\infty \\;\\Rightarrow\\; \\text{Var} \\to \\rho\\sigma^2 = 0{,}42\\,\\sigma^2" } ],
+    result: "Promediar elimina la parte independiente; el piso ρσ² solo baja si los árboles se parecen menos (random forest)." });
   L.sImage(D, { title: "La prueba con la PD verdadera: el bagging junta las curvas", img: IMG + "c19_8.png", wide: true,
     points: ["Izquierda: un árbol profundo por muestra; centro: bagging de 100 árboles por muestra. Las curvas se juntan alrededor de la PD verdadera", "Derecha: el bagging reduce mucho la varianza del árbol (de 91,8 a 58,6 × 10⁻⁴, −36 %) y deja el sesgo casi igual; en la logística no cambia nada"] });
   L.sTable(D, { title: "Sesgo² y varianza: árbol vs. bagging, logística vs. bagging (×10⁻⁴)", colW: [4.2, 1.6, 1.6, 1.8], rowH: 0.62, fsize: 15, w: 9.2,

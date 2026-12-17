@@ -35,6 +35,14 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
     rows: [["< 0,27", "2 257", "31,1 %", "−1,559", B("18,2", L.HEX.crimson)], ["0,27 – 0,37", "3 543", "18,1 %", "−0,842", "31,2"], ["0,37 – 0,49", "7 230", "12,2 %", "−0,376", "39,7"], ["0,49 – 0,59", "7 505", "8,8 %", "−0,013", "46,2"],
       ["0,59 – 0,64", "4 445", "6,7 %", "+0,273", "51,4"], ["0,64 – 0,71", "6 164", "5,3 %", "+0,526", "56,0"], ["0,71 – 0,82", "8 777", "3,7 %", "+0,909", "63,0"], ["≥ 0,82", "5 073", "1,5 %", "+1,820", B("79,5", L.HEX.green)], ["Faltante", "98", "4,1 %", "+0,804", "61,1"]],
     side: ["Coeficiente de EXT_SOURCE_2: −0,629", "Ejemplo, tramo ≥ 0,82:", "−(−0,629 × 1,820 + α/12) × 28,85 + 40,6 = 79,5", "Los puntos crecen con el WoE: monotonía heredada del binning", "El faltante tiene su propio puntaje (61,1), no se imputa", "Desarrollo 2022-2024"] });
+  L.sSteps(D, { title: "Calculémoslo juntos: los puntos de un tramo",
+    datos: { h: "Datos del scorecard", lines: ["Tramo de EXT_SOURCE_2 ≥ 0,82", "WoE del tramo: 1,820", "Coeficiente de EXT_SOURCE_2: −0,629", "Intercepto repartido: α/12 = −0,204", "Factor = 28,85; Offset/12 = 40,6"] },
+    steps: [
+      { label: "Coeficiente por WoE", tex: "\\beta \\cdot \\text{WoE} = -0{,}629 \\times 1{,}820 = -1{,}145" },
+      { label: "Sumo la parte del intercepto", tex: "-1{,}145 + (-0{,}204) = -1{,}349" },
+      { label: "Cambio de signo y escalo", tex: "-(-1{,}349) \\times 28{,}85 = 38{,}9" },
+      { label: "Sumo los puntos base", tex: "38{,}9 + 40{,}6 = 79{,}5 \\text{ puntos}" } ],
+    result: "Más WoE, más puntos: el mejor tramo de EXT_SOURCE_2 suma 79,5 puntos al score." });
   L.sImage(D, { title: "Peso de cada variable y el score de dos clientes", img: IMG + "c07_1.png", wide: true,
     points: ["El rango de puntos (máx. − mín.) es el peso efectivo: EXT_SOURCE_2 mueve 61 puntos, la agencia 48 y EXT_SOURCE_3 42; el género y el tipo de ingreso, menos de 10", "Cliente A: 604 puntos (odds 56,5:1, PD 1,7 %). Cliente B: 509 puntos (odds 2,1:1, PD 32 %)", "B pierde sobre todo en EXT_SOURCE_2 (18 vs. 51) y EXT_SOURCE_3: esas son sus razones de rechazo"] });
   L.sTable(D, { title: "Ejemplo de cálculo: el score es la suma de los puntos", colW: [2.8, 2.2, 1.1, 2.2, 1.1], rowH: 0.35, fsize: 11, w: 9.4,
@@ -58,6 +66,15 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
       [B("Divergencia"), "(μ_b − μ_m)² / ½(σ_b² + σ_m²)", "Supone normalidad; útil para comparar versiones"]] });
   L.sImage(D, { title: "Cómo se construye la curva ROC: 10 clientes", img: IMG + "c11_2.png", wide: true,
     points: ["Se recorre cada posible corte; en cada uno: % de buenos rechazados (eje x) y % de malos rechazados (eje y)", "Corte 583: se rechaza a J, I, H y G → 3 de 4 malos (75 %) y 1 de 6 buenos (17 %): el punto (0,17; 0,75)", "Unir los puntos de todos los cortes da la ROC; su área es el AUC = 0,792"] });
+  L.sSteps(D, { title: "Calculémoslo juntos: la ROC y el AUC de 10 clientes",
+    datos: { h: "10 clientes ordenados por score", lines: ["Buenos: A 652 · B 631 · D 604 · E 597 · F 585 · H 561", "Malos: C 618 · G 570 · I 548 · J 530", "6 buenos y 4 malos"] },
+    steps: [
+      { label: "Un corte: rechazo los scores ≤ 583", tex: "\\text{rechazo } G, H, I, J \\;\\Rightarrow\\; \\text{malos } \\tfrac{3}{4}=75\\,\\%,\\ \\text{buenos } \\tfrac{1}{6}=17\\,\\%" },
+      { label: "Ese corte es un punto de la ROC", tex: "(x, y) = (0{,}17;\\ 0{,}75)" },
+      { label: "Cuento todos los pares bueno-malo", tex: "6 \\times 4 = 24 \\text{ pares}" },
+      { label: "¿Cuántos buenos superan a cada malo?", tex: "C{:}\\,2 \\quad G{:}\\,5 \\quad I{:}\\,6 \\quad J{:}\\,6 \\;\\Rightarrow\\; 19" },
+      { label: "AUC y Gini", tex: "\\text{AUC} = \\tfrac{19}{24} = 0{,}792 \\qquad \\text{Gini} = 2 \\times 0{,}792 - 1 = 0{,}583" } ],
+    result: "El AUC es la proporción de pares bueno-malo bien ordenados: 79 % en este ejemplo." });
   L.sFormula(D, { title: "El AUC es una probabilidad: el estadístico de Mann-Whitney", formula: "AUC = P( score_bueno > score_malo ) = (1 / n_b·n_m) · Σ_b Σ_m 1[ s_b > s_m ]", tex: "\\text{AUC} = P\\big(\\text{score}_{\\text{bueno}} > \\text{score}_{\\text{malo}}\\big) = \\frac{1}{n_b\\, n_m}\\sum_b\\sum_m \\mathbf{1}[s_b > s_m]", fsize: 21,
     where: [["n_b · n_m", "Número de pares bueno-malo"], ["1[s_b > s_m]", "1 si el bueno tiene más score (½ si empatan)"], ["AUC = 0,5", "Orden al azar"], ["AUC = 1", "Todos los buenos por encima de todos los malos"], ["Gini", "2·AUC − 1 (= Accuracy Ratio = Somers' D)"]],
     example: { h: "Los 10 clientes", t: ["6 buenos × 4 malos = 24 pares", "19 pares bien ordenados", "AUC = 19 / 24 = 0,792", "Gini = 0,583", "En el caso: AUC 2025 0,772 → 77 % de los pares bien ordenados"] } });
@@ -87,7 +104,7 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
   L.sFormula(D, { title: "El score de Brier y su descomposición", formula: "BS = (1/n) Σ (pᵢ − yᵢ)²  =  Confiabilidad − Resolución + Incertidumbre", tex: "\\text{BS} = \\frac{1}{n}\\sum_i (p_i - y_i)^2 = \\text{Confiabilidad} - \\text{Resolución} + \\text{Incertidumbre}", fsize: 26,
     where: [["Confiabilidad", "(1/n) Σ_k n_k (p̄_k − ȳ_k)²: error de calibración por tramo (menor es mejor)"], ["Resolución", "(1/n) Σ_k n_k (ȳ_k − ȳ)²: cuánto se separan las tasas de los tramos (discriminación)"], ["Incertidumbre", "ȳ(1 − ȳ): dificultad del problema, no depende del modelo"], ["BSS", "1 − BS / ȳ(1 − ȳ): mejora frente a dar la tasa promedio a todos"]],
     example: { h: "2S-2025, modelo original", t: ["BS = 0,05142", "Confiabilidad 0,00074", "Resolución 0,00437", "Incertidumbre 0,05562", "Recalibrado: confiabilidad 0,00007 (÷ 10)"] } });
-  L.sTable(D, { title: "Métodos de recalibración: resultados (2S-2025)", colW: [2.9, 1.1, 1.1, 1.3, 1.4, 1.3, 1.0, 1.1, 1.0, 0.93], rowH: 0.58, fsize: 12,
+  L.sTable(D, { title: "Métodos de recalibración: resultados (2S-2025)", tx: 0.2352, ty: 1.8293, w: 12.8625, colW: [2.841, 1.078, 1.078, 1.274, 1.371, 1.274, 0.98, 1.078, 0.98, 0.911], rowH: 0.58, fsize: 12,
     header: ["Método", "PD media", "Tasa obs.", "Brier", "Confiabilidad", "Resolución", "BSS", "HL p", "Spieg. p", "AUC"],
     rows: [[B("Original (desarrollo)", L.HEX.crimson), B("7,85 %", L.HEX.crimson), "5,91 %", "0,05142", B("0,00074", L.HEX.crimson), "0,00437", "0,076", "0,000", "0,000", "0,782"],
       [B("Intercepto", L.HEX.green), "5,61 %", "5,91 %", B("0,05071"), B("0,00007", L.HEX.green), "0,00437", B("0,088"), "0,016", "0,228", "0,782"], ["Platt (pendiente + intercepto)", "5,64 %", "5,91 %", "0,05081", "0,00018", "0,00437", "0,087", "0,015", "0,538", "0,782"],
@@ -181,7 +198,7 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
     header: ["Política anterior (buró)", "Nueva política", "Clientes", "Tasa de malos"],
     rows: [["Aprueba", "Aprueba", "12 048", "3,30 %"], [B("Aprueba", L.HEX.crimson), B("Rechaza (swap-out)", L.HEX.crimson), "873", B("16,72 %", L.HEX.crimson)], [B("Rechaza", L.HEX.green), B("Aprueba (swap-in)", L.HEX.green), "725", B("8,14 %", L.HEX.green)], ["Rechaza", "Rechaza", "1 262", "21,39 %"]],
     side: ["Ambas políticas aprueban el 85,7 %", "Tasa de malos de aprobados: anterior 4,21 % → nueva 3,58 %", "Salen 873 clientes con 16,7 % de malos; entran 725 con 8,1 %", "Es el análisis que pide el comité para cambiar un score", "En la práctica, los rechazados antes no tienen resultado: requiere inferencia de rechazados (Módulo 8)"] });
-  L.sTable(D, { title: "Bandas de decisión y zona gris (corte 537)", colW: [3.9, 1.3, 1.3, 1.6, 1.8, 1.5, 1.6], rowH: 0.66, fsize: 13,
+  L.sTable(D, { title: "Bandas de decisión y zona gris (corte 537)", tx: 0.3183, ty: 1.6254, w: 12.6964, colW: [3.809, 1.27, 1.27, 1.563, 1.758, 1.465, 1.563], rowH: 0.66, fsize: 13,
     header: ["Banda", "Score", "Clientes", "% clientes", "Tasa de malos", "PD recalibrada", "Monto S/ MM"],
     rows: [[B("A: aprobar + candidato a preaprobado", L.HEX.green), "≥ 577", "6 742", "45,2 %", "1,66 %", "1,39 %", "192,7"], [B("B: aprobar"), "557 – 577", "3 383", "22,7 %", "4,67 %", "4,11 %", "106,7"],
       [B("C: aprobar con monto reducido"), "537 – 557", "2 648", "17,8 %", "7,06 %", "7,73 %", "89,4"], [B("D: revisión (zona gris)", L.HEX.gold), "517 – 537", "1 378", "9,2 %", "14,73 %", "14,21 %", "53,3"], [B("E: rechazo", L.HEX.crimson), "< 517", "757", "5,1 %", "28,14 %", "28,79 %", "32,8"]],

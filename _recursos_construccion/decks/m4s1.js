@@ -100,6 +100,14 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
     header: ["Partición de un nodo (400 buenos, 400 malos)", "ΔI Gini", "ΔI entropía", "ΔI error"],
     rows: [["s₁ → (300 buenos, 100 malos) | (100, 300)", "0,1250", "0,1887", "0,2500"], [B("s₂ → (200, 400) | (200, 0) ← nodo puro", L.HEX.green), B("0,1667", L.HEX.green), B("0,3113", L.HEX.green), "0,2500"]],
     side: ["Con la tasa de error, ambas particiones valen lo mismo", "Gini y entropía prefieren s₂, que crea un nodo puro de 200 casos: un segmento terminado", "Cálculo Gini de s₂: 0,5 − ¾ × 2(⅔)(⅓) − ¼ × 0 = 0,1667", "En crédito: preferir segmentos con PD muy baja o muy alta"] });
+  L.sSteps(D, { title: "Calculémoslo juntos: ΔI de la partición s₂",
+    datos: { h: "Nodo de Breiman et al.", lines: ["400 buenos y 400 malos", "s₂ manda (200 buenos, 400 malos) a la izquierda y (200 buenos, 0 malos) a la derecha", "Criterio: Gini = 2p(1 − p)"] },
+    steps: [
+      { label: "Gini del padre", tex: "i(t) = 2 \\times 0{,}5 \\times 0{,}5 = 0{,}5" },
+      { label: "Gini del hijo izquierdo (¾ de los casos)", tex: "i(t_L) = 2 \\times \\tfrac{2}{3} \\times \\tfrac{1}{3} = 0{,}444" },
+      { label: "Gini del hijo derecho (puro, ¼ de los casos)", tex: "i(t_R) = 0" },
+      { label: "Reducción de impureza", tex: "\\Delta I = 0{,}5 - \\tfrac34 \\times 0{,}444 - \\tfrac14 \\times 0 = 0{,}1667" } ],
+    result: "s₁ da ΔI = 0,125: Gini prefiere s₂ porque crea un segmento terminado (nodo puro)." });
   L.sImage(D, { title: "Cómo se encuentra la partición óptima: 12 clientes", img: IMG + "c19_5.png", wide: true,
     points: ["Los cortes candidatos son los puntos medios entre valores ordenados: con 12 clientes, 11 cortes", "Para cada corte: contar buenos y malos a cada lado, calcular el Gini de cada hijo y ΔI", "Padre: 5 malos de 12 → Gini 0,486. Óptimo: EXT2 ≤ 0,41 → izquierda 4 malos de 5, derecha 1 de 7 → ΔI = 0,210"] });
   L.sTable(D, { title: "El cálculo detrás del gráfico", colW: [1.1, 1.0, 1.2, 1.0, 1.2, 1.3, 1.3, 1.2], rowH: 0.4, fsize: 12, w: 9.3,
@@ -108,6 +116,14 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
       [B("0,410", L.HEX.green), "5", "4", "7", "1", "0,320", "0,245", B("0,210", L.HEX.green)], ["0,480", "6", "4", "6", "1", "0,444", "0,278", "0,125"], ["0,550", "7", "4", "5", "1", "0,490", "0,320", "0,067"], ["0,605", "8", "4", "4", "1", "0,500", "0,375", "0,028"],
       ["0,670", "9", "5", "3", "0", "0,494", "0,000", "0,116"], ["0,745", "10", "5", "2", "0", "0,500", "0,000", "0,069"], ["0,815", "11", "5", "1", "0", "0,496", "0,000", "0,032"]],
     side: ["ΔI(0,41) = 0,486 − 5/12 × 0,320 − 7/12 × 0,245 = 0,210", "Cortes que aíslan a 1-2 clientes puros (0,15; 0,815) tienen ΔI bajo: pesan poco", "Con datos ordenados, los conteos se actualizan con una suma acumulada"] });
+  L.sSteps(D, { title: "Calculémoslo juntos: ΔI del mejor corte",
+    datos: { h: "12 clientes, corte EXT2 ≤ 0,41", lines: ["Padre: 5 malos de 12", "Izquierda: 5 clientes, 4 malos", "Derecha: 7 clientes, 1 malo"] },
+    steps: [
+      { label: "Gini del padre", tex: "i(t) = 2 \\times \\tfrac{5}{12} \\times \\tfrac{7}{12} = 0{,}486" },
+      { label: "Gini de la izquierda", tex: "i(t_L) = 2 \\times 0{,}8 \\times 0{,}2 = 0{,}320" },
+      { label: "Gini de la derecha", tex: "i(t_R) = 2 \\times \\tfrac{1}{7} \\times \\tfrac{6}{7} = 0{,}245" },
+      { label: "Pondero y resto", tex: "\\Delta I = 0{,}486 - \\tfrac{5}{12}\\times 0{,}320 - \\tfrac{7}{12}\\times 0{,}245 = 0{,}210" } ],
+    result: "Se repite para los 11 cortes y se elige el de mayor ΔI: EXT2 ≤ 0,41." });
   L.sImage(D, { title: "En la cartera: el perfil de ΔI de cada variable en la raíz", img: IMG + "c21_6.png", wide: true,
     points: ["Se evalúan todos los cortes de todas las variables: EXT2 ≤ 0,372 gana (ΔI 0,0062), seguida de EXT3 (0,0045), edad (0,0015) y RCI (0,0011)", "Cerca del óptimo hay una meseta: pequeños cambios en los datos pueden mover el corte o cambiar la variable ganadora (inestabilidad)"] });
   L.sCode(D, { title: "La búsqueda exhaustiva en código", left: { h: "Mejor corte de un nodo (O(p · n log n))", size: 11.5, code: "def mejor_corte(X, y, min_hoja=1, f=gini_p):\n    n, n1 = len(y), y.sum(); i_t = f(n1 / n)\n    mejor = (0.0, None, None)  # (ΔI, var, corte)\n    for j in range(X.shape[1]):\n        o = np.argsort(X[:, j])\n        xs, ys = X[o, j], y[o]\n        nL = np.arange(1, n)          # n a la izq.\n        n1L = np.cumsum(ys)[:-1]      # malos a la izq.\n        ok = (xs[1:] != xs[:-1]) & (nL >= min_hoja) \\\n             & (n - nL >= min_hoja)\n        dI = (i_t - nL/n * f(n1L/nL)\n              - (n-nL)/n * f((n1-n1L)/(n-nL)))\n        dI = np.where(ok, dI, -1); k = dI.argmax()\n        if dI[k] > mejor[0]:\n            mejor = (dI[k], j, (xs[k] + xs[k+1]) / 2)\n    return mejor" },
@@ -168,6 +184,14 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
     rows: [[B("6", L.HEX.crimson), "EDAD ≤ 39,85", "4 654", "0,03260", "0,03210", "2", B("5,05·10⁻⁴", L.HEX.crimson)], ["3", "EXT3 ≤ 0,288", "14 735", "0,06117", "0,06062", "2", "5,48·10⁻⁴"], ["1", "EXT2 ≤ 0,220", "5 800", "0,04580", "0,04400", "3", "8,97·10⁻⁴"],
       ["2", "EXT2 ≤ 0,592", "39 292", "0,10665", "0,10451", "3", "1,07·10⁻³"], ["0", "EXT2 ≤ 0,372 (raíz)", "45 092", "0,15864", "0,14851", "6", "2,03·10⁻³"]],
     note: "g(6) = (0,03260 − 0,03210) / (2 − 1) = 5,05·10⁻⁴: es el primer α de scikit-learn. Se poda el nodo 6, se recalculan los g(t) y se repite: α = 5,05·10⁻⁴, 5,48·10⁻⁴, 1,29·10⁻³, 1,59·10⁻³, 6,19·10⁻³." });
+  L.sSteps(D, { title: "Calculémoslo juntos: el primer eslabón más débil",
+    datos: { h: "Nodo 6: EDAD ≤ 39,85", lines: ["Costo si el nodo fuera una hoja: R(t) = 0,03260", "Costo de su rama (2 hojas): R(T_t) = 0,03210", "Hojas de la rama: 2"] },
+    steps: [
+      { label: "Cuánto empeora al podar", tex: "R(t) - R(T_t) = 0{,}03260 - 0{,}03210 = 0{,}00050" },
+      { label: "Cuántas hojas ahorro", tex: "|\\tilde T_t| - 1 = 2 - 1 = 1" },
+      { label: "El α de este nodo", tex: "g(6) = \\frac{0{,}00050}{1} = 5{,}05 \\cdot 10^{-4}" },
+      { label: "Comparo con los demás nodos", tex: "g(6) < g(3) = 5{,}48 \\cdot 10^{-4} < \\dots \\;\\Rightarrow\\; \\text{se poda el nodo 6}" } ],
+    result: "5,05·10⁻⁴ es exactamente el primer α de cost_complexity_pruning_path de scikit-learn." });
   L.sImage(D, { title: "La secuencia de poda del árbol grande", img: IMG + "c36_11.png", wide: true,
     points: ["Árbol grande (min_samples_leaf = 50): 597 hojas. Primer weakest link calculado a mano: g = 1,162·10⁻⁷ = α₁ de scikit-learn", "A medida que α crece, el subárbol óptimo tiene menos hojas y la impureza de las hojas R(T) sube: la penalización cambia complejidad por ajuste"] });
   L.sImage(D, { title: "Elegir α: validación cruzada y regla de 1-SE", img: IMG + "c38_12.png",

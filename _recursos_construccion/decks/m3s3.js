@@ -39,12 +39,20 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
     { y: "2002-2006", h: "Basilea II y los manuales", t: "IRB exige modelos documentados; Thomas, Edelman y Crook (2002) y Siddiqi (2006) fijan las prácticas y reglas del IV." },
     { y: "2019-2025", h: "Binning óptimo e inferencia", t: "optbinning (Navas-Palencia): programación matemática; fastwoe (xRiskLab): WoE con errores estándar." },
   ], note: "el WoE nació como una medida de evidencia en criptografía y estadística bayesiana, y se convirtió en el lenguaje del scorecard porque se suma y se explica." });
-  L.sTable(D, { title: "Cálculo paso a paso: tipo de ingreso", colW: [2.6, 1.3, 1.1, 1.3, 1.4, 1.4, 1.5, 1.2, 1.33], rowH: 0.56, fsize: 13,
+  L.sTable(D, { title: "Cálculo paso a paso: tipo de ingreso", tx: 0.3015, ty: 1.7048, w: 12.73, colW: [2.521, 1.26, 1.066, 1.26, 1.357, 1.357, 1.454, 1.163, 1.289], rowH: 0.56, fsize: 13,
     header: ["Tipo de ingreso", "Clientes", "Malos", "Buenos", "% buenos", "% malos", "Tasa malos", "WoE", "IV tramo"],
     rows: [["Working", "23 184", "2 512", "20 672", "50,2 %", "64,1 %", "10,84 %", B("−0,245", L.HEX.crimson), "0,0341"], ["Commercial associate", "10 594", "900", "9 694", "23,5 %", "23,0 %", "8,50 %", "+0,024", "0,0001"],
       ["State servant", "3 225", "192", "3 033", "7,4 %", "4,9 %", "5,95 %", "+0,407", "0,0100"], ["Unemployed", "25", "1", "24", "0,1 %", "0,0 %", "4,00 %", "+0,826", "0,0003"],
       ["Pensioner", "8 064", "312", "7 752", "18,8 %", "8,0 %", "3,87 %", B("+0,860", L.HEX.green), "0,0934"], [B("Total"), "45 092", "3 917", "41 175", "100 %", "100 %", "8,69 %", "", B("0,1380")]],
     note: "Pensioner: WoE = ln(18,8 % / 8,0 %) = +0,86; IV tramo = (18,8 % − 8,0 %) × 0,86 = 0,093. Desarrollo 2022-2024." });
+  L.sSteps(D, { title: "Calculémoslo juntos: WoE e IV de Pensioner",
+    datos: { h: "Datos del tramo Pensioner", lines: ["Buenos de la cartera que son pensionistas: 18,8 %", "Malos de la cartera que son pensionistas: 8,0 %", "Desarrollo 2022-2024"] },
+    steps: [
+      { label: "Comparo las dos distribuciones", tex: "\\frac{g_i}{b_i} = \\frac{18{,}8\\,\\%}{8{,}0\\,\\%} = 2{,}35" },
+      { label: "Tomo logaritmo: el WoE", tex: "\\text{WoE} = \\ln 2{,}35 = +0{,}86" },
+      { label: "Diferencia de distribuciones", tex: "g_i - b_i = 18{,}8\\,\\% - 8{,}0\\,\\% = 0{,}108" },
+      { label: "Aporte del tramo al IV", tex: "\\text{IV}_i = 0{,}108 \\times 0{,}86 = 0{,}093" } ],
+    result: "WoE positivo: menos riesgo que el promedio. Pensioner aporta 0,093 de los 0,138 del IV de la variable." });
   L.sImage(D, { title: "De la distribución de buenos y malos al WoE", img: IMG + "c04_0.png",
     points: ["1) Qué parte de los buenos y de los malos cae en cada tramo", "2) La tasa de malos de cada tramo (línea: promedio de la cartera, 8,7 %)", "3) El WoE: positivo donde hay proporcionalmente más buenos que malos", "Unemployed: WoE alto pero con solo 25 clientes y 1 malo: un WoE muy incierto (fastwoe lo cuantifica)"] });
   L.sTable(D, { title: "Verificación: log-odds del tramo = log-odds de la cartera + WoE", colW: [3.2, 1.8, 2.6, 1.6, 2.2], rowH: 0.56, fsize: 15, w: 11.4,

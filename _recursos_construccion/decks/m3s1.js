@@ -78,10 +78,27 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
     notes: "Hacer el cálculo en la pizarra. Mostrar que si EXT_SOURCE_2 subiera a 0,45, η bajaría 0,414 y la PD caería a 16,7 %." });
 
   // ------------------------------------------------------------------ 3. verosimilitud y Newton
+  L.sSteps(D, { title: "Calculémoslo juntos: la PD de un cliente",
+    datos: { h: "Datos del modelo y del cliente", lines: ["Intercepto: 0,549", "EXT2 en décimas: −0,414", "Edad: −0,023 por año", "RCI: +0,594", "Cliente: EXT_SOURCE_2 = 0,35 (3,5 décimas), 28 años, RCI = 0,60"] },
+    steps: [
+      { label: "Sustituyo en el log-odds", tex: "\\eta = 0{,}549 - 0{,}414 \\cdot 3{,}5 - 0{,}023 \\cdot 28 + 0{,}594 \\cdot 0{,}60" },
+      { label: "Sumo los aportes", tex: "\\eta = 0{,}549 - 1{,}449 - 0{,}644 + 0{,}356 = -1{,}19" },
+      { label: "Paso a odds (≈ 3,3 buenos por cada malo)", tex: "\\text{odds} = e^{-1{,}19} = 0{,}304" },
+      { label: "Paso a probabilidad", tex: "\\text{PD} = \\frac{0{,}304}{1 + 0{,}304} = 23{,}3\\,\\%" },
+      { label: "¿Y si EXT_SOURCE_2 sube a 0,45?", tex: "\\eta = -1{,}19 - 0{,}414 = -1{,}60 \\;\\Rightarrow\\; \\text{PD} = 16{,}7\\,\\%" } ],
+    result: "+1 décima de score externo resta 0,414 al log-odds siempre; en este cliente la PD baja 6,6 puntos." });
   L.sSection(D, { num: 3, title: "Verosimilitud y Newton-Raphson", sub: "Cómo se estiman los coeficientes" });
   L.sFormula(D, { title: "1. Máxima verosimilitud: los β que hacen más probable lo observado", formula: "L(β) = Πᵢ pᵢ^yᵢ (1 − pᵢ)^(1−yᵢ)     ℓ(β) = ln L(β) = Σᵢ [yᵢ ηᵢ − ln(1 + e^ηᵢ)],  ηᵢ = xᵢᵀβ", tex: "L(\\beta) = \\prod_i p_i^{y_i}(1-p_i)^{1-y_i} \\qquad \\ell(\\beta) = \\ln L(\\beta) = \\sum_i \\big[y_i\\eta_i - \\ln(1 + e^{\\eta_i})\\big],\\ \\ \\eta_i = x_i^\\top\\beta", fsize: 21,
     where: [["L(β)", "Probabilidad de observar exactamente los defaults y no defaults de la muestra, si los coeficientes fueran β"], ["ℓ(β)", "Se usa el logaritmo: convierte productos en sumas y evita números diminutos"], ["β̂ (MLE)", "El β que maximiza ℓ(β): el más compatible con los datos"], ["Propiedades", "Consistente, asintóticamente normal y eficiente (Módulo 2)"]],
     example: { h: "Ejemplo de juguete", t: ["10 clientes, 2 malos, misma PD p para todos", "L(p) = p²(1 − p)⁸", "dℓ/dp = 2/p − 8/(1 − p) = 0", "⇒ p̂ = 2/10 = 20 %: la tasa observada", "La logística generaliza esto: cada cliente tiene su propia pᵢ = σ(xᵢᵀβ)"] } });
+  L.sSteps(D, { title: "Calculémoslo juntos: el MLE con 10 clientes",
+    datos: { h: "Ejemplo de juguete", lines: ["10 clientes", "2 incumplen y 8 pagan", "Todos tienen la misma PD p", "Pregunta: ¿qué p hace más probable lo observado?"] },
+    steps: [
+      { label: "La verosimilitud", tex: "L(p) = p^{2}\\,(1-p)^{8}" },
+      { label: "Tomo logaritmos", tex: "\\ell(p) = 2\\ln p + 8\\ln(1-p)" },
+      { label: "Derivo e igualo a cero", tex: "\\frac{d\\ell}{dp} = \\frac{2}{p} - \\frac{8}{1-p} = 0" },
+      { label: "Despejo", tex: "2(1-p) = 8p \\;\\Rightarrow\\; \\hat p = \\frac{2}{10} = 20\\,\\%" } ],
+    result: "El MLE es la tasa observada. La logística hace lo mismo, pero con una p distinta por cliente: pᵢ = σ(xᵢᵀβ)." });
   L.sImage(D, { title: "La verosimilitud en un gráfico", img: IMG + "f8_verosimilitud.png",
     points: ["Cartera con solo intercepto: ℓ(p) es máxima en p̂ = 7,98 %, la tasa observada", "ℓ(7,98 %) = −16 702 vs. ℓ(4 %) = −17 672 y ℓ(15 %) = −18 060: valores de p alejados hacen los datos mucho menos probables", "Con variables, ℓ depende de un vector β: la superficie tiene tantas dimensiones como coeficientes", "En la logística ℓ(β) es cóncava: tiene un único máximo (si no hay separación)"] });
   L.sFormula(D, { title: "2. El gradiente: hacia dónde subir", formula: "∇ℓ(β) = ∂ℓ/∂β = Σᵢ (yᵢ − pᵢ) xᵢ = Xᵀ(y − p)", tex: "\\nabla\\ell(\\beta) = \\frac{\\partial\\ell}{\\partial\\beta} = \\sum_i (y_i - p_i)\\,x_i = X^\\top(y - p)", fsize: 30,
