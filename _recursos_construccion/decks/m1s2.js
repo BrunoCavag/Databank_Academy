@@ -1,4 +1,4 @@
-const L = require("./lib");
+const L = require("./lib2");
 const J = require("../chart_data.json");
 const OUT = process.argv[2];
 const pct = (v, d = 1) => `${(v * 100).toFixed(d).replace(".", ",")} %`;
@@ -56,7 +56,7 @@ const pct = (v, d = 1) => `${(v * 100).toFixed(d).replace(".", ",")} %`;
   L.sCompare(D, { title: "Dos efectos que distorsionan la mora", left: { h: "Efecto denominador", icon: "÷", items: ["La cartera crece con créditos nuevos que aún no maduran", "El numerador (atrasos) reacciona con 6-12 meses de rezago", "Resultado: la mora baja justo cuando se está originando más riesgo", "Corrección: mora rezagada y cosechas"] },
     right: { h: "Efecto castigos", icon: "−", items: ["Los créditos irrecuperables salen del balance", "La mora baja sin que mejore la cobranza", "Políticas de castigo distintas hacen incomparables a las entidades", "Corrección: mora ajustada por castigos"] },
     verdict: "nunca evalúes la calidad de cartera solo con la mora contable; acompáñala siempre de la ajustada, la rezagada y las cosechas." });
-  L.sFormula(D, { title: "Dos correcciones simples", formula: "Mora ajustada = (Atr_t + Cast_12m) / (Col_t + Cast_12m)\nMora rezagada = Atr_t / Col_(t−12)", fsize: 24,
+  L.sFormula(D, { title: "Dos correcciones simples", formula: "Mora ajustada = (Atr_t + Cast_12m) / (Col_t + Cast_12m)\nMora rezagada = Atr_t / Col_(t−12)", tex: "\\begin{gathered}\\text{Mora ajustada} = \\frac{\\text{Atr}_t + \\text{Cast}_{12m}}{\\text{Col}_t + \\text{Cast}_{12m}} \\\\[6pt] \\text{Mora rezagada} = \\frac{\\text{Atr}_t}{\\text{Col}_{t-12}}\\end{gathered}", fsize: 24,
     where: [["Atr_t", "Cartera atrasada en el mes t"], ["Col_t", "Colocaciones (saldo en balance) en el mes t"], ["Cast_12m", "Castigos acumulados de los últimos 12 meses"], ["Col_(t−12)", "Colocaciones de hace 12 meses: la cartera que pudo madurar"]],
     example: { h: "Ejemplo numérico", t: ["Atrasada: 40 MM; colocaciones: 1 000 MM", "Castigos 12m: 45 MM; colocaciones de hace 12 m: 800 MM", "Contable: 4,0 %", "Ajustada: 85 / 1 045 = 8,1 %", "Rezagada: 40 / 800 = 5,0 %"] },
     notes: "La mora rezagada asume un tiempo de maduración promedio; en tarjeta 6-12 meses, en hipotecario mucho más." });
@@ -75,7 +75,7 @@ const pct = (v, d = 1) => `${(v * 100).toFixed(d).replace(".", ",")} %`;
     { h: "Provisión / colocaciones", t: "Aproximadamente 1,9 % en el corte de junio de 2026: es el colchón contable frente a la pérdida." },
     { h: "Cobertura", t: "Provisiones / cartera atrasada ≈ 100 %. Una cobertura que cae es señal de que el deterioro supera la provisión." },
   ], notes: "Valores del notebook M01_S02 (sección 3)." });
-  L.sFormula(D, { title: "Costo de riesgo: el puente con el P&L", formula: "Costo de riesgo = (ΔProvisiones + Castigos − Recuperos) / Colocaciones promedio",  fsize: 24,
+  L.sFormula(D, { title: "Costo de riesgo: el puente con el P&L", formula: "Costo de riesgo = (ΔProvisiones + Castigos − Recuperos) / Colocaciones promedio", tex: "\\text{Costo de riesgo} = \\frac{\\Delta\\text{Provisiones} + \\text{Castigos} - \\text{Recuperos}}{\\text{Colocaciones promedio}}",  fsize: 24,
     where: [["ΔProvisiones", "Variación del stock de provisiones en el período"], ["Castigos", "Saldo retirado del balance (ya provisionado al 100 %)"], ["Recuperos", "Cobros sobre cartera castigada"], ["Colocaciones prom.", "Saldo promedio del período (anualizar si es mensual)"]],
     example: { h: "Por qué importa", t: ["Es el gasto que golpea la utilidad", "Es comparable con la tasa y el margen", "Es la versión contable de la pérdida esperada", "En el caso pasó de ~15 % (2023) a < 5 % (2025)"] },
     notes: "En la práctica, el costo de riesgo se compara con el spread del producto: si el spread es 20 % y el costo de riesgo 15 %, queda muy poco para cubrir costos y capital." });
@@ -125,7 +125,7 @@ const pct = (v, d = 1) => `${(v * 100).toFixed(d).replace(".", ",")} %`;
     source: "Supuestos: fondeo 5,5 %; costo operativo por producto entre 1,2 % y 9 %. Notebook M01_S02, sección 6.",
     notes: "El hipotecario parece poco rentable por saldo. La siguiente sección lo confirma con RAROC: la rentabilidad debe medirse contra el capital, no solo contra el saldo." });
 
-  L.sFormula(D, { title: "De la pérdida esperada a la rentabilidad ajustada por riesgo", formula: "RAROC = (Ingreso − Fondeo − Costo operativo − EL) · (1 − t) / Capital", fsize: 26,
+  L.sFormula(D, { title: "De la pérdida esperada a la rentabilidad ajustada por riesgo", formula: "RAROC = (Ingreso − Fondeo − Costo operativo − EL) · (1 − t) / Capital", tex: "\\text{RAROC} = \\frac{\\left(\\text{Ingreso} - \\text{Fondeo} - \\text{Costo operativo} - \\text{EL}\\right)\\cdot(1-t)}{\\text{Capital}}", fsize: 26,
     where: [["EL = PD·LGD·EAD", "Pérdida esperada: se cubre con provisiones y debe estar en el precio"], ["Capital (K)", "Pérdida inesperada al 99,9 %: fórmula IRB de Basilea para minorista"], ["t", "Impuesto a la renta (29,5 % en el Perú)"], ["Tasa mínima", "Fondeo + costos + EL + costo de capital × K / (1 − t)"]],
     example: { h: "Supuestos del caso", t: ["PD a 12 meses through-the-cycle (promedio de 6 fechas)", "LGD = 1 − recupero post-castigo", "ρ: 4 % revolvente, 15 % hipotecario, 3-16 % otros minoristas", "Costo de capital: 15 %; fondeo: 5,5 %"] },
     notes: "Usar PD through-the-cycle es clave: con solo el año benigno 2025 la PD de tarjeta sería 2,8 % y el capital quedaría muy subestimado. La tabla de PD por fecha de inicio del notebook muestra la PD de tarjeta pasando de 19 % (2022-12) a 2,8 % (2025-06)." });

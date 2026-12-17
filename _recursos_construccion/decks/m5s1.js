@@ -1,4 +1,4 @@
-const L = require("./lib");
+const L = require("./lib2");
 const OUT = process.argv[2];
 const IMG = "/home/claude/curso/img/m5s1/";
 const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } });
@@ -101,7 +101,7 @@ const G = L.HEX.green, R = L.HEX.crimson;
   // ======================= 2. TARGET STATISTICS =======================
   D.sec("Target statistics");
   L.sSection(D, { num: 2, title: "Target statistics", sub: "Reemplazar la categoría por una estimación de E[y | categoría], sin mirar el propio target" });
-  L.sFormula(D, { title: "Target statistic con prior (sección 3 del paper)", formula: "x̂ₖ = ( Σ_{j ∈ Dₖ} 1{xⱼ = xₖ} · yⱼ + a·p ) / ( Σ_{j ∈ Dₖ} 1{xⱼ = xₖ} + a )", fsize: 26,
+  L.sFormula(D, { title: "Target statistic con prior (sección 3 del paper)", formula: "x̂ₖ = ( Σ_{j ∈ Dₖ} 1{xⱼ = xₖ} · yⱼ + a·p ) / ( Σ_{j ∈ Dₖ} 1{xⱼ = xₖ} + a )", tex: "\\hat x_k = \\frac{\\sum_{j\\in\\mathcal{D}_k}\\mathbf{1}\\{x_j = x_k\\}\\cdot y_j + a\\,p}{\\sum_{j\\in\\mathcal{D}_k}\\mathbf{1}\\{x_j = x_k\\} + a}", fsize: 26,
     where: [["p", "Prior: tasa de malos global"], ["a", "Peso del prior: suaviza los niveles pequeños"], ["Dₖ", "Clientes usados para calcular la TS del cliente k: aquí está todo el problema"], ["P1", "La TS de entrenamiento debe distribuirse igual que la de prueba"], ["P2", "Usar todos los datos para entrenar y para calcular TS"]],
     example: { h: "Las cuatro opciones de Dₖ", t: ["Greedy: todos, incluido k → fuga", "Holdout: una parte reservada → desperdicia datos", "Leave-one-out: todos menos k → fuga inversa", "Ordenada: los anteriores a k en una permutación aleatoria → cumple P1 y P2"] } });
   L.sTable(D, { title: "Un ejemplo a mano: 10 clientes, prior p = 0,3 y a = 1", colW: [1.0, 1.2, 0.8, 1.1, 1.5, 1.3, 1.5], rowH: 0.42, fsize: 13, w: 8.4,
@@ -223,7 +223,7 @@ xgb.XGBClassifier(...,
     rows: [["1", "0,895", "0,898", "10,5 %", "10,2 %"], ["10", "0,819", "0,853", "18,1 %", "14,7 %"], ["25", "0,755", "0,822", "24,5 %", "17,8 %"], ["50", "0,700", "0,805", "30,0 %", "19,5 %"],
       ["100", B("0,639", R), "0,800", B("36,1 %", R), "20,0 %"], ["200", B("0,538", R), "0,806", B("46,2 %", R), "19,4 %"], ["400", B("0,354", R), "0,823", B("64,6 %", R), "17,7 %"]],
     note: "No es solo sobreajuste al final: desde las primeras decenas de árboles, el gradiente de los clientes vistos ya está sesgado." });
-  L.sFormula(D, { title: "Teorema 1: el boosting que reutiliza los datos está sesgado", formula: "E[F(x)] = f*(x) − c₂ (x² − ½) / (n − 1) + O(2⁻ⁿ)", fsize: 30,
+  L.sFormula(D, { title: "Teorema 1: el boosting que reutiliza los datos está sesgado", formula: "E[F(x)] = f*(x) − c₂ (x² − ½) / (n − 1) + O(2⁻ⁿ)", tex: "E[F(x)] = f^{*}(x) - \\frac{c_2\\,(x^2 - \\frac12)}{n-1} + O(2^{-n})", fsize: 30,
     where: [["Modelo", "y = c₁x¹ + c₂x², con x¹, x² ~ Bernoulli(½); pérdida cuadrática; dos stumps"], ["Reutilizar", "El residuo de k se calcula con un modelo que vio a k: sesgo de orden 1/n"], ["Indep.", "Con muestras independientes: sesgo exponencialmente pequeño"], ["Prediction shift", "F^{t−1}(xₖ) | xₖ en entrenamiento ≠ F^{t−1}(x) | x en un cliente nuevo"]],
     example: { h: "Intuición", t: ["El primer stump separa por x¹", "Su residuo en la misma muestra ya contiene el ruido de esa muestra", "El segundo stump lo \"aprende\" como si fuera señal", "Con datos nuevos, ese ruido no existe"] } });
   L.sTable(D, { title: "Teorema 1 por simulación (n = 15, 40 000 réplicas)", colW: [2.0, 2.6, 2.8, 3.0], rowH: 0.6, fsize: 15, w: 10.4,

@@ -1,4 +1,4 @@
-const L = require("./lib");
+const L = require("./lib2");
 const J = require("../chart_data.json");
 const OUT = process.argv[2];
 const pct = v => `${(v * 100).toFixed(1).replace(".", ",")} %`;
@@ -124,7 +124,7 @@ const pct = v => `${(v * 100).toFixed(1).replace(".", ",")} %`;
         catAxes: [{ catAxisTitle: "Punto de corte del score", showCatAxisTitle: true }, { catAxisHidden: true }] } },
     points: ["Subir el corte reduce la tasa de malos… y la aprobación", "Con apetito de 5 % de malos, el corte es 415 y se aprueba ~78 %", "Cada punto de tasa de malos tiene un 'precio' en volumen"],
     notes: "Construir la curva: para cada corte, % de aprobados y tasa de malos de los aprobados. La política elige el corte que maximiza la aprobación sujeto a la restricción de apetito." });
-  L.sFormula(D, { title: "Del apetito en tasa de malos a la rentabilidad", formula: "Contribución ≈ S̄ · (r − r_f − c_op) − 𝟙_D · LGD · EAD",
+  L.sFormula(D, { title: "Del apetito en tasa de malos a la rentabilidad", formula: "Contribución ≈ S̄ · (r − r_f − c_op) − 𝟙_D · LGD · EAD", tex: "\\text{Contribución} \\approx \\bar{S}\\cdot\\left(r - r_f - c_{op}\\right) - \\mathbf{1}_D\\cdot \\text{LGD}\\cdot\\text{EAD}",
     where: [["S̄", "Saldo promedio durante la vida del crédito (≈ 55 % del monto)"], ["r − r_f − c_op", "Tasa activa menos fondeo y costo operativo (28 % − 6 % − 7 %)"], ["𝟙_D", "Indicador de incumplimiento (1 si el cliente incumple)"], ["LGD · EAD", "Pérdida si incumple: 75 % de una exposición de 80 % del monto"]],
     example: { h: "PD de equilibrio", t: ["Margen: 0,55 × 15 % = 8,25 % del monto", "Pérdida si incumple: 0,75 × 0,80 = 60 %", "PD de equilibrio ≈ 8,25 / 60 ≈ 13,8 %", "Clientes con PD > 13,8 % destruyen valor… antes del capital"] },
     notes: "Ésta es una versión simplificada de la ecuación de pricing del Módulo 10. Sirve para mostrar que el corte óptimo depende de la tasa: si la tasa sube, la PD de equilibrio sube y el corte rentable baja." });

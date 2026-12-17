@@ -1,4 +1,4 @@
-const L = require("./lib");
+const L = require("./lib2");
 const J = require("../chart_data.json");
 const OUT = process.argv[2];
 const pct = (v, d = 1) => `${(v * 100).toFixed(d).replace(".", ",")} %`;
@@ -24,11 +24,11 @@ const pct = (v, d = 1) => `${(v * 100).toFixed(d).replace(".", ",")} %`;
   ] });
 
   L.sSection(D, { num: 1, title: "El incumplimiento como variable aleatoria", sub: "Bernoulli y Binomial" });
-  L.sFormula(D, { title: "Cada cliente es una Bernoulli", formula: "D_i ~ Bernoulli(p_i)    E[D_i] = p_i    Var(D_i) = p_i (1 − p_i)", fsize: 28,
+  L.sFormula(D, { title: "Cada cliente es una Bernoulli", formula: "D_i ~ Bernoulli(p_i)    E[D_i] = p_i    Var(D_i) = p_i (1 − p_i)", tex: "D_i \\sim \\text{Bernoulli}(p_i) \\qquad E[D_i] = p_i \\qquad \\text{Var}(D_i) = p_i\\,(1-p_i)", fsize: 28,
     where: [["D_i", "1 si el cliente i incumple en el horizonte (p. ej., 90+ días en 12 meses), 0 si no"], ["p_i = PD_i", "Probabilidad de incumplimiento del cliente i"], ["E[D_i]", "La esperanza de un indicador es su probabilidad"], ["Var(D_i)", "Máxima cuando p = 50 %; pequeña cuando p es cercana a 0"]],
     example: { h: "En nuestra cartera", t: ["PD observada: " + pct(J.m2s1_binom.pd, 2), "Var(D) = 0,08 × 0,92 ≈ 0,073", "Desviación ≈ 0,27", "La 'definición de default' (días, horizonte) es una decisión de negocio: Módulo 8"] },
     notes: "Enfatizar que la definición del evento (90 días, 12 meses) cambia todo lo que sigue. Basilea define el default como 90+ días de atraso o improbabilidad de pago." });
-  L.sFormula(D, { title: "Una cartera homogénea e independiente es una Binomial", formula: "N = Σ D_i ~ Binomial(n, p)    E[N] = n·p    Var(N) = n·p·(1 − p)", fsize: 28,
+  L.sFormula(D, { title: "Una cartera homogénea e independiente es una Binomial", formula: "N = Σ D_i ~ Binomial(n, p)    E[N] = n·p    Var(N) = n·p·(1 − p)", tex: "N = \\sum_i D_i \\sim \\text{Binomial}(n, p) \\qquad E[N] = n\\,p \\qquad \\text{Var}(N) = n\\,p\\,(1-p)", fsize: 28,
     where: [["n", "Número de créditos"], ["p", "PD común (cartera homogénea)"], ["Supuesto 1", "Independencia: el default de uno no cambia la probabilidad de otro"], ["Supuesto 2", "Homogeneidad: todos tienen la misma PD"]],
     example: { h: "Una agencia con 500 créditos", t: ["E[N] = 500 × 0,08 ≈ 40 incumplimientos", "Desviación ≈ √(500 × 0,08 × 0,92) ≈ 6", "Intervalo central 95 %: ~ 28 a 52", "Ambos supuestos fallan en la práctica (Sección 4)"] } });
   const b = J.m2s1_binom;
@@ -42,7 +42,7 @@ const pct = (v, d = 1) => `${(v * 100).toFixed(d).replace(".", ",")} %`;
     notes: "Llevar a la idea de correlación (sección 4) y de heterogeneidad (mezcla de PDs). Una mezcla de PDs heterogéneas reduce la varianza respecto a la Binomial; la correlación la aumenta." });
 
   L.sSection(D, { num: 2, title: "Probabilidad condicional y Bayes", sub: "Toda PD por segmento es una probabilidad condicional" });
-  L.sFormula(D, { title: "Probabilidad condicional", formula: "P(D = 1 | X = x) = P(D = 1, X = x) / P(X = x)", fsize: 30,
+  L.sFormula(D, { title: "Probabilidad condicional", formula: "P(D = 1 | X = x) = P(D = 1, X = x) / P(X = x)", tex: "P(D = 1 \\mid X = x) = \\frac{P(D = 1,\\, X = x)}{P(X = x)}", fsize: 30,
     where: [["P(D | x)", "PD del segmento x: lo que estima un modelo de riesgo"], ["P(x | D)", "Perfil de los morosos: cuántos tienen la característica x"], ["Independencia", "P(D | x) = P(D): la variable x no discrimina"], ["Lift", "P(D | x) / P(D): cuántas veces más riesgo que el promedio"]],
     example: { h: "Conexión con el programa", t: ["Regresión logística: estima P(D | x) con muchas variables (M3)", "WoE e Information Value: miden cuánto se aleja x de la independencia (M3)", "XGBoost y CatBoost: otra forma de estimar P(D | x) (M4-M5)"] } });
   L.sTable(D, { title: "La confusión más común: P(D | x) no es P(x | D)", colW: [3.6, 2.6, 2.6, 2.6], w: 11.4, rowH: 0.6,
@@ -50,7 +50,7 @@ const pct = (v, d = 1) => `${(v * 100).toFixed(d).replace(".", ",")} %`;
     rows: [["Secundaria", "8,9 %", "79,3 %", "71,0 %"], ["Superior", "5,2 %", "16,0 %", "24,4 %"], ["Superior incompleta", "7,0 %", "2,8 %", "3,3 %"], ["Secundaria incompleta", { text: "10,9 %", options: { bold: true, color: L.HEX.crimson } }, "1,8 %", "1,4 %"], ["Total", "8,0 %", "100 %", "100 %"]],
     note: "\"El 79 % de los morosos tiene secundaria\" no implica que secundaria sea el segmento más riesgoso: el más riesgoso es secundaria incompleta, con 10,9 %. Fuente: notebook M02_S01, sección 2.",
     notes: "Este error aparece a menudo en reportes comerciales y de cobranza: describir el perfil del moroso en vez de la tasa de morosidad del perfil." });
-  L.sFormula(D, { title: "Teorema de Bayes: el valor de una alerta depende de la PD base", formula: "P(D | A) = P(A | D) · P(D) / [P(A | D) · P(D) + P(A | no D) · P(no D)]", fsize: 24,
+  L.sFormula(D, { title: "Teorema de Bayes: el valor de una alerta depende de la PD base", formula: "P(D | A) = P(A | D) · P(D) / [P(A | D) · P(D) + P(A | no D) · P(no D)]", tex: "P(D \\mid A) = \\frac{P(A \\mid D)\\, P(D)}{P(A \\mid D)\\, P(D) + P(A \\mid \\text{no } D)\\, P(\\text{no } D)}", fsize: 24,
     where: [["P(D)", "PD base del segmento (prior)"], ["P(A | D)", "Sensibilidad: % de futuros morosos en que se activa la alerta"], ["P(A | no D)", "Falsos positivos: % de buenos en que se activa"], ["P(D | A)", "PD dado que la alerta se activó (posterior)"]],
     example: { h: "Alerta: uso > 90 % de línea en otros bancos", t: ["Sensibilidad 60 %, falsos positivos 15 %", "PD base 8 %", "P(D | A) = 0,6·0,08 / (0,6·0,08 + 0,15·0,92)", "= 25,8 %: el riesgo se triplica"] } });
   const by = J.m2s1_bayes;
@@ -61,7 +61,7 @@ const pct = (v, d = 1) => `${(v * 100).toFixed(d).replace(".", ",")} %`;
     notes: "Sensibilidad fija en 60 %. Volveremos a Bayes en el Módulo 6 como forma de actualizar creencias y optimizar hiperparámetros." });
 
   L.sSection(D, { num: 3, title: "Esperanza, varianza y pérdida esperada", sub: "De la PD individual a la cartera" });
-  L.sFormula(D, { title: "Pérdida esperada: la linealidad de la esperanza", formula: "L_i = D_i · LGD_i · EAD_i     E[Σ L_i] = Σ PD_i · LGD_i · EAD_i", fsize: 28,
+  L.sFormula(D, { title: "Pérdida esperada: la linealidad de la esperanza", formula: "L_i = D_i · LGD_i · EAD_i     E[Σ L_i] = Σ PD_i · LGD_i · EAD_i", tex: "L_i = D_i\\cdot \\text{LGD}_i\\cdot \\text{EAD}_i \\qquad\\qquad E\\Big[\\sum_i L_i\\Big] = \\sum_i \\text{PD}_i\\cdot\\text{LGD}_i\\cdot\\text{EAD}_i", fsize: 28,
     where: [["LGD", "Severidad: % de la exposición que se pierde si hay default"], ["EAD", "Exposición al momento del default"], ["E[Σ L]", "No requiere independencia: la EL de la cartera es la suma de las EL individuales"], ["Var(Σ L)", "Sí depende de las covarianzas: Σ Var(L_i) + Σ_{i≠j} Cov(L_i, L_j)"]],
     example: { h: "En el caso (60 mil solicitudes)", t: ["EAD total ≈ S/ 1 647 MM", "LGD supuesta: 65 %", "EL ≈ S/ 89 MM = 5,4 % de la exposición", "Supuesto: LGD y EAD independientes de D (en recesiones no lo son)"] } });
   const el = J.m2s1_el_dec;
@@ -72,7 +72,7 @@ const pct = (v, d = 1) => `${(v * 100).toFixed(d).replace(".", ",")} %`;
     source: "PD de un modelo logístico simple de 3 variables, solo como insumo. Notebook M02_S01, sección 3." });
 
   L.sSection(D, { num: 4, title: "Correlación y distribución de pérdidas", sub: "Por qué la media no basta: provisiones vs. capital" });
-  L.sFormula(D, { title: "El modelo de un factor (Vasicek)", formula: "Z_i = √ρ · M + √(1 − ρ) · ε_i      D_i = 𝟙{ Z_i < Φ⁻¹(PD_i) }", fsize: 28,
+  L.sFormula(D, { title: "El modelo de un factor (Vasicek)", formula: "Z_i = √ρ · M + √(1 − ρ) · ε_i      D_i = 𝟙{ Z_i < Φ⁻¹(PD_i) }", tex: "Z_i = \\sqrt{\\rho}\\, M + \\sqrt{1-\\rho}\\,\\varepsilon_i \\qquad\\qquad D_i = \\mathbf{1}\\{Z_i < \\Phi^{-1}(\\text{PD}_i)\\}", fsize: 28,
     where: [["M ~ N(0,1)", "Factor sistémico: la economía, común a todos"], ["ε_i ~ N(0,1)", "Factor idiosincrático del cliente"], ["ρ", "Correlación de activos: cuánto depende cada cliente del ciclo"], ["Φ⁻¹(PD)", "Umbral que asegura que la PD incondicional sea PD_i"]],
     example: { h: "Basilea IRB", t: ["Es el modelo detrás de la fórmula de capital", "Minorista 'otros': ρ entre 3 % y 16 %", "Hipotecario: ρ = 15 %", "Revolvente calificado: ρ = 4 %"] },
     notes: "La intuición: si M es muy negativo (recesión), todos los Z bajan a la vez y muchos clientes cruzan su umbral simultáneamente." });

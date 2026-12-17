@@ -1,4 +1,4 @@
-const L = require("./lib");
+const L = require("./lib2");
 const OUT = process.argv[2];
 const IMG = "/home/claude/curso/img/m3s2/";
 const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } });
@@ -30,7 +30,7 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
     { h: "Codificación", t: ["Todas las dummies de una categórica más el intercepto (trampa de las dummies)", "Tramos solapados de una misma variable"] },
     { h: "Qué hace y qué no hace", t: ["No sesga los coeficientes ni empeora las predicciones en desarrollo", "Sí infla su varianza: coeficientes inestables y signos absurdos"] },
   ] });
-  L.sFormula(D, { title: "Por qué infla la varianza: el factor de inflación (VIF)", formula: "Var(β̂ⱼ) = σ² / (n · Var(xⱼ))  ×  1 / (1 − R²ⱼ)", fsize: 30,
+  L.sFormula(D, { title: "Por qué infla la varianza: el factor de inflación (VIF)", formula: "Var(β̂ⱼ) = σ² / (n · Var(xⱼ))  ×  1 / (1 − R²ⱼ)", tex: "\\text{Var}(\\hat\\beta_j) = \\frac{\\sigma^2}{n\\cdot\\text{Var}(x_j)} \\times \\frac{1}{1 - R_j^2}", fsize: 30,
     where: [["R²ⱼ", "R² de regresar xⱼ contra las demás variables explicativas"], ["1/(1 − R²ⱼ)", "VIF: cuántas veces se multiplica la varianza por la colinealidad"], ["Lineal", "Cov(β̂) = σ²(XᵀX)⁻¹"], ["Logística", "Cov(β̂) = (XᵀWX)⁻¹ con W = diag(pᵢ(1 − pᵢ)): la misma lógica, ponderada"]],
     example: { h: "Ejemplos del VIF", t: ["ρ = 0,5 entre dos variables: VIF = 1,3", "ρ = 0,9: VIF = 5,3 (SE × 2,3)", "ρ = 0,95: VIF = 10,3 (SE × 3,2)", "ρ = 0,99: VIF = 50 (SE × 7,1)", "La información se pierde en la diferencia entre las variables, no en su suma"] } });
   L.sImage(D, { title: "Simulación: dos variables correlacionadas", img: IMG + "c04_0.png",
@@ -44,7 +44,7 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
     verdict: "en ambos casos el daño es en la interpretación y en la extrapolación; en crédito, donde cada coeficiente se explica al comité y al regulador, eso basta para rechazar el modelo." });
   L.sImage(D, { title: "Los coeficientes cambian, las predicciones no", img: IMG + "c06_1.png",
     points: ["ρ = 0,99, 200 muestras: el coeficiente varía un 106 % (coeficiente de variación)", "La PD de 500 clientes nuevos varía solo un 13 %, y la banda es estrecha", "El riesgo aparece si en producción cambia la correlación (p. ej., una política que desacopla monto y precio del bien): el modelo extrapola con coeficientes absurdos"] });
-  L.sFormula(D, { title: "Diagnóstico de multicolinealidad", formula: "VIFⱼ = 1 / (1 − R²ⱼ)        κ = σ_max / σ_min", fsize: 32,
+  L.sFormula(D, { title: "Diagnóstico de multicolinealidad", formula: "VIFⱼ = 1 / (1 − R²ⱼ)        κ = σ_max / σ_min", tex: "\\text{VIF}_j = \\frac{1}{1 - R_j^2} \\qquad\\qquad \\kappa = \\frac{\\sigma_{\\max}}{\\sigma_{\\min}}", fsize: 32,
     where: [["|ρ| > 0,7", "Alerta por pares (no detecta combinaciones de tres o más variables)"], ["VIF > 5-10", "Señal de colinealidad problemática"], ["κ (condición)", "Número de condición de X estandarizada; > 30 indica colinealidad severa"], ["Autovalores", "El autovector del autovalor más pequeño muestra qué combinación es casi constante"]],
     example: { h: "En el caso (11 numéricas)", t: ["log(bien) VIF 205 y log(crédito) VIF 205", "log(cuota) 9,0; LTI 8,4; RCI 5,7", "Número de condición: 40,9", "Autovalor mínimo 0,0025: log(crédito) − log(bien) ≈ constante (el crédito financia el bien)"] },
     notes: "Valores del notebook M03_S02, sección 1.3." });
@@ -65,9 +65,9 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
 
   // ================================================================ 2. REGULARIZACIÓN
   L.sSection(D, { num: 2, title: "Regularización", sub: "Ridge, lasso y elastic net" });
-  L.sFormula(D, { title: "Verosimilitud penalizada", formula: "max  ℓ(β) − λ [ α‖β‖₁ + (1 − α)/2 · ‖β‖₂² ]        C = 1/λ", fsize: 28,
+  L.sFormula(D, { title: "Verosimilitud penalizada", formula: "max  ℓ(β) − λ [ α‖β‖₁ + (1 − α)/2 · ‖β‖₂² ]        C = 1/λ", tex: "\\max_\\beta\\ \\ \\ell(\\beta) - \\lambda\\Big[\\alpha\\lVert\\beta\\rVert_1 + \\frac{1-\\alpha}{2}\\lVert\\beta\\rVert_2^2\\Big] \\qquad\\qquad C = \\frac{1}{\\lambda}", fsize: 28,
     where: [["Ridge (α = 0)", "Penaliza Σβⱼ²: encoge todos los coeficientes sin anularlos"], ["Lasso (α = 1)", "Penaliza Σ|βⱼ|: anula coeficientes, selecciona variables"], ["Elastic net", "0 < α < 1: selecciona y reparte el peso entre variables correlacionadas"], ["λ (o C)", "Intensidad: se elige por validación cruzada"], ["Estandarizar", "Indispensable: si no, la penalización depende de las unidades"]],
-    example: { h: "Resultado en el caso", t: ["Validación cruzada (log-loss, 5 folds, 20 000 clientes)", "Mejor: ridge con C = 0,015", "Mantiene las 23 variables, con coeficientes estables", "AUC fuera de tiempo: 0,770"] } });
+    example: { h: "Resultado en el caso", t: ["Validación cruzada (log-loss, 5 folds, 20 000 clientes)", "Mejor: ridge con C = 0,015", "Mantiene las 23 variables, con coeficientes estables", "AUC fuera de tiempo: 0,770"] }, notes: "Ridge alpha 2" });
   L.sTimeline(D, { title: "Historia de la regularización", events: [
     { y: "1943", h: "Andréi Tikhonov", t: "Regularización de problemas inversos mal condicionados: agregar ‖x‖² estabiliza la solución." },
     { y: "1970", h: "Hoerl y Kennard", t: "Ridge regression (Technometrics): (XᵀX + λI)⁻¹Xᵀy para regresiones con colinealidad." },
@@ -126,7 +126,7 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
 
   // ================================================================ 4. MÉTODOS AVANZADOS
   L.sSection(D, { num: 4, title: "Métodos avanzados", sub: "Splines e interacciones" });
-  L.sFormula(D, { title: "Splines: un log-odds de cualquier forma, sin dejar la logística", formula: "η = β₀ + Σₖ γₖ Bₖ(x) + β₂x₂ + …", fsize: 32,
+  L.sFormula(D, { title: "Splines: un log-odds de cualquier forma, sin dejar la logística", formula: "η = β₀ + Σₖ γₖ Bₖ(x) + β₂x₂ + …", tex: "\\eta = \\beta_0 + \\sum_k \\gamma_k B_k(x) + \\beta_2 x_2 + \\dots", fsize: 32,
     where: [["Bₖ(x)", "Funciones base: polinomios por tramos (B-splines) definidos entre nudos"], ["Grado 3", "Cúbico: continuidad de la función y de sus dos primeras derivadas en los nudos"], ["Nudos", "Controlan la flexibilidad: grados de libertad = nudos + grado − 1"], ["Extremos", "Splines naturales o extrapolación constante: el efecto no explota fuera del rango"]],
     example: { h: "Cómo se usan", t: ["scikit-learn: SplineTransformer dentro del pipeline", "statsmodels: bs(x, df=5) o cr(x) en la fórmula", "GAM (pygam, mgcv): eligen la suavidad con penalización", "El modelo sigue siendo lineal en los γₖ: se estima con la misma máxima verosimilitud"] } });
   L.sImage(D, { title: "Cómo se arma un spline", img: IMG + "c40_15.png",

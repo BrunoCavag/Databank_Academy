@@ -1,4 +1,4 @@
-const L = require("./lib");
+const L = require("./lib2");
 const OUT = process.argv[2];
 const IMG = "/home/claude/curso/img/m5s2/";
 const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } });
@@ -27,7 +27,7 @@ const G = L.HEX.green, R = L.HEX.crimson;
   // ======================= 1. ARBOLES SIMETRICOS =======================
   D.sec("Árboles simétricos");
   L.sSection(D, { num: 1, title: "Árboles simétricos (oblivious trees)", sub: "La misma pregunta en todo el nivel" });
-  L.sFormula(D, { title: "Qué es un árbol simétrico", formula: "hoja(x) = Σ_{l=0}^{d−1} 2ˡ · 1{ x_{jₗ} > bₗ }", fsize: 32,
+  L.sFormula(D, { title: "Qué es un árbol simétrico", formula: "hoja(x) = Σ_{l=0}^{d−1} 2ˡ · 1{ x_{jₗ} > bₗ }", tex: "\\text{hoja}(x) = \\sum_{l=0}^{d-1} 2^{l}\\cdot \\mathbf{1}\\{x_{j_l} > b_l\\}", fsize: 32,
     where: [["d", "Profundidad: d condiciones y 2ᵈ hojas"], ["jₗ, bₗ", "Variable y umbral del nivel l, iguales en todas las ramas"], ["Hoja", "Un número binario de d bits: el árbol es una tabla de decisión"], ["Paper", "Prokhorenkova et al. (2018), sección 5"]],
     example: { h: "Cita del paper original", t: ["\"CatBoost uses oblivious decision trees, where the same splitting criterion is used across an entire level of the tree.\"", "\"Such trees are balanced, less prone to overfitting, and allow speeding up prediction significantly at testing time.\""] },
     notes: "El paper cita para los árboles oblivious a Ferov y Modrý (2016), 'Enhancing LambdaMART using oblivious trees', y a Gulin, Kuralenok y Pavlov (2011), YetiRank. Dorogush, Ershov y Gulin (2018), sección 4: 'Such trees are balanced and less prone to overfitting'." });
@@ -63,7 +63,7 @@ cb = m3.predict(X, prediction_type="RawFormulaVal",
                 ntree_end=1) - sesgo
 np.allclose(propio, cb)   # True` },
     note: "el notebook verifica que el índice binario reproduce exactamente la predicción del primer árbol." });
-  L.sFormula(D, { title: "Cómo se elige la pregunta de un nivel", formula: "T = argmin_{T_c} Σᵢ ( Δ_{T_c}(xᵢ) − gᵢ )²", fsize: 30,
+  L.sFormula(D, { title: "Cómo se elige la pregunta de un nivel", formula: "T = argmin_{T_c} Σᵢ ( Δ_{T_c}(xᵢ) − gᵢ )²", tex: "T = \\operatorname*{arg\\,min}_{T_c} \\sum_i \\big(\\Delta_{T_c}(x_i) - g_i\\big)^2", fsize: 30,
     where: [["T_c", "Árbol candidato: el actual más una nueva condición (variable, umbral) en todo el nivel"], ["Δ(xᵢ)", "Valor de la hoja del cliente i en el candidato"], ["gᵢ", "Gradiente del cliente i"], ["En la librería", "score_function = Cosine (por defecto) o L2 (la fórmula de arriba)"]],
     example: { h: "Diferencia con XGBoost y LightGBM", t: ["Ellos maximizan la ganancia de cada nodo por separado: G_L²/(H_L+λ) + G_R²/(H_R+λ) − G²/(H+λ)", "CatBoost suma el ajuste de todas las hojas del nivel", "Una condición buena para todo el nivel le gana a una muy buena para un solo nodo"] },
     notes: "Prokhorenkova et al. (2018), algoritmo 2 (BuildTree): se elige el candidato con menor loss(T_c), definido como la distancia L2 entre los valores de las hojas y los gradientes." });
@@ -179,7 +179,7 @@ CatBoostClassifier(
     note: "el objetivo se optimiza; eval_metric decide cuándo parar; custom_metric solo se reporta." });
   L.sImage(D, { title: "Tasa de aprendizaje y número de árboles", img: IMG + "c15_3.png",
     points: ["η = 0,02: 1 120 árboles, log-loss 0,2226 y AUC 0,795 (57 s)", "η = 0,08 (base): 284 árboles, 0,2237 y 0,796 (16 s)", "η = 0,3: 49 árboles, 0,2240 y 0,790: paso grande, mínimo peor", "Automática: CatBoost eligió η = 0,046; 443 árboles, 0,2230 y 0,796", "Regla: η de 0,03 a 0,1 y early stopping para el número de árboles"] });
-  L.sFormula(D, { title: "Qué hacen los reguladores de CatBoost", formula: "wₕₒⱼₐ = − Σ gᵢ / ( Σ hᵢ + λ )     ·     wᵢ = (−log Uᵢ)ᵗ", fsize: 26,
+  L.sFormula(D, { title: "Qué hacen los reguladores de CatBoost", formula: "wₕₒⱼₐ = − Σ gᵢ / ( Σ hᵢ + λ )     ·     wᵢ = (−log Uᵢ)ᵗ", tex: "w_{\\text{hoja}} = -\\frac{\\sum_i g_i}{\\sum_i h_i + \\lambda} \\qquad\\qquad w_i = \\left(-\\log U_i\\right)^{t}", fsize: 26,
     where: [["λ = l2_leaf_reg", "Encoge el valor de las hojas con poca evidencia (como en XGBoost)"], ["random_strength", "Ruido que se suma al puntaje de cada candidato: árboles más diversos"], ["t = bagging_temperature", "Bayesian: t = 0 sin remuestreo; t = 1 pesos exponenciales; t alto, más aleatorio"], ["MVS", "Muestrea más a los clientes con gradientes grandes (por defecto en CPU)"]],
     example: { h: "Intuición", t: ["λ y la simetría controlan cuánto se cree a cada hoja", "random_strength y el muestreo controlan cuán parecidos son los árboles entre sí", "Los dos tipos de freno reducen la varianza; demasiado freno, sesgo"] } });
   L.sImage(D, { title: "Cada hiperparámetro, uno a la vez", img: IMG + "c17_4.png",
@@ -273,7 +273,7 @@ estudio.optimize(objetivo, n_trials=50)` },
       [B("Florek y Zagdański (2023)"), "12 datasets; con y sin tuning", "Sin tuning, XGBoost y CatBoost son los mejores en AUC; con tuning, LightGBM es el más consistente y rápido"],
       [B("Erickson et al., TabArena (NeurIPS 2025)"), "51 datasets curados, 16 modelos", "CatBoost 1.º con tuning estándar; con ensembles post-hoc: TabM, LightGBM, RealMLP, CatBoost (4.º), XGBoost (5.º)"],
       [B("Prokhorenkova et al. (2018)"), "Tiempo por árbol (Epsilon)", "CatBoost Plain 1,1 s; Ordered 1,9 s; XGBoost 3,9 s; LightGBM 1,1 s"]] });
-  L.sChart(D, { title: "TabZilla: rango medio sobre 98 datasets (menor es mejor)", chart: { type: "bar", labels: ["CatBoost", "TabPFN", "XGBoost", "ResNet", "RandomForest", "LightGBM"], series: [{ name: "Rango medio", values: [5.50, 5.89, 6.87, 7.65, 8.26, 8.46] }], opts: { barDir: "bar", chartColors: ["2E8B57"], showValue: true, dataLabelFormatCode: "0.00", catAxisOrientation: "maxMin", valAxisMinVal: 4, valAxisMaxVal: 9 } },
+  L.sChart(D, { title: "TabZilla: rango medio sobre 98 datasets (menor es mejor)", chart: { type: "bar", labels: ["CatBoost", "TabPFN", "XGBoost", "ResNet", "RandomForest", "LightGBM"], series: [{ name: "Rango medio", values: [5.50, 5.89, 6.87, 7.65, 8.26, 8.46] }], opts: { barDir: "bar", chartColors: [L.HEX.purple], showValue: true, dataLabelFormatCode: "0.00", catAxisOrientation: "maxMin", valAxisMinVal: 4, valAxisMaxVal: 9 } },
     points: ["McElfresh et al. (NeurIPS 2023), tabla 1", "CatBoost tiene el mejor rango medio, por delante de redes como TabPFN y ResNet", "Mensaje del paper: un ligero ajuste del GBDT importa más que elegir entre GBDT y redes"] });
   L.sTable(D, { title: "Réplica: tres datasets de crédito, valores por defecto (AUC)", colW: [3.6, 1.9, 1.9, 1.9, 2.4], rowH: 0.62, fsize: 14, w: 11.7,
     header: ["Dataset", "CatBoost", "XGBoost", "LightGBM", "Logística + one-hot"],
@@ -301,7 +301,7 @@ estudio.optimize(objetivo, n_trials=50)` },
   L.sCompare(D, { title: "Embeddings y texto como variables de entrada", left: { h: "embedding_features", icon: "E", items: ["Columnas cuyo valor es un vector denso (transacciones, descripción del negocio)", "Calcers por defecto: LDA y KNN, con el esquema ordenado", "En el caso (señal débil): 4.ª variable más importante, pero AUC 0,796 → 0,791. Importancia ≠ aporte fuera de muestra"] },
     right: { h: "text_features", icon: "T", items: ["Tokenizador → diccionarios de unigramas y bigramas → calcers", "Calcers: BoW, NaiveBayes, BM25", "Campo \"destino del crédito\" (simulado): AUC 0,796 → 0,797"] },
     verdict: "CatBoost integra datos no estructurados en el mismo modelo tabular; el valor depende de la señal real y de validarlo fuera de tiempo." });
-  L.sFormula(D, { title: "Graph aggregated features (1.2.6, basado en TabGraphs)", formula: "mean / max / min { Fᵢ(u) : (v, u) ∈ G }   para cada variable numérica Fᵢ", fsize: 24,
+  L.sFormula(D, { title: "Graph aggregated features (1.2.6, basado en TabGraphs)", formula: "mean / max / min { Fᵢ(u) : (v, u) ∈ G }   para cada variable numérica Fᵢ", tex: "\\{\\text{mean},\\ \\max,\\ \\min\\}\\ \\big\\{\\,F_i(u) : (v,u)\\in G\\,\\big\\} \\qquad \\text{para cada variable numérica } F_i", fsize: 24,
     where: [["G", "Lista de aristas [u, v] entre observaciones (índices de fila)"], ["Resultado", "3 variables nuevas por variable numérica: 51 en el caso"], ["Requisitos", "group_id con grupos contiguos; datos como arreglo NumPy; el grafo también al predecir"], ["Casos de uso", "Referidos, avales, compañeros de trabajo, transferencias, datos compartidos (fraude)"]],
     example: { h: "Red de referidos por agencia (simulada)", t: ["Sin grafo: AUC 0,794", "Red aleatoria: 0,790 (no aporta)", "Red con homofilia (h = 0,3): 0,804", "Min y mean de EXT_SOURCE_2 de los vecinos entre las 6 variables más importantes"] },
     notes: "Cuidados: construir la red solo con información previa a la decisión, evitar que las variables de los vecinos incorporen sus desenlaces futuros, y revisar equidad y protección de datos personales." });

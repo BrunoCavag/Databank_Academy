@@ -1,4 +1,4 @@
-const L = require("./lib");
+const L = require("./lib2");
 const J = require("../chart_data.json");
 const OUT = process.argv[2];
 
@@ -16,7 +16,7 @@ const OUT = process.argv[2];
     { t: "Laboratorio", d: "MLE a mano, tests y selección por AIC/BIC sobre German Credit", min: 45, lab: true },
   ] });
   L.sSection(D, { num: 1, title: "Verosimilitud y máxima verosimilitud", sub: "El motor de estimación de la regresión logística" });
-  L.sFormula(D, { title: "La verosimilitud de una PD", formula: "ℒ(p) = Π p^(d_i) (1 − p)^(1 − d_i)     ℓ(p) = k·log p + (n − k)·log(1 − p)", fsize: 26,
+  L.sFormula(D, { title: "La verosimilitud de una PD", formula: "ℒ(p) = Π p^(d_i) (1 − p)^(1 − d_i)     ℓ(p) = k·log p + (n − k)·log(1 − p)", tex: "\\mathcal{L}(p) = \\prod_i p^{d_i}(1-p)^{1-d_i} \\qquad\\qquad \\ell(p) = k\\log p + (n-k)\\log(1-p)", fsize: 26,
     where: [["ℒ(p)", "Probabilidad de observar exactamente nuestros datos si la PD fuera p"], ["ℓ(p)", "Log-verosimilitud: más fácil de derivar y numéricamente estable"], ["p̂_MLE", "dℓ/dp = 0  ⇒  p̂ = k / n"], ["I(p)", "Información de Fisher = n / (p(1 − p)) ⇒ SE(p̂) = √(p̂(1 − p̂)/n)"]],
     example: { h: "Intuición", t: ["El MLE es el valor de p que hace 'menos sorprendentes' los datos", "La curvatura de ℓ en el máximo mide cuánto sabemos", "Más curvatura = menor error estándar"] } });
   const ll = J.m2s2_ll;
@@ -32,7 +32,7 @@ const OUT = process.argv[2];
   ], note: "en el laboratorio estimamos la logística 'a mano' con un optimizador y obtenemos exactamente los coeficientes y errores de statsmodels. En el Módulo 3 derivamos Newton-Raphson.",
     notes: "Advertencia práctica: el hess_inv que devuelve BFGS es una aproximación y no sirve para errores estándar; hay que usar el Hessiano analítico." });
 
-  L.sFormula(D, { title: "Información de Fisher y Hessiano de la logística", formula: "∇ℓ(β) = Xᵀ(y − p)        H(β) = −Xᵀ W X,   W = diag(pᵢ(1 − pᵢ))", fsize: 24,
+  L.sFormula(D, { title: "Información de Fisher y Hessiano de la logística", formula: "∇ℓ(β) = Xᵀ(y − p)        H(β) = −Xᵀ W X,   W = diag(pᵢ(1 − pᵢ))", tex: "\\nabla\\ell(\\beta) = X^\\top(y - p) \\qquad\\qquad H(\\beta) = -X^\\top W X,\\quad W = \\text{diag}\\big(p_i(1-p_i)\\big)", fsize: 24,
     where: [["∇ℓ(β)", "Gradiente (score): se anula en el MLE"], ["H(β)", "Hessiano: curvatura de la log-verosimilitud, siempre negativo definido"], ["I(β) = −E[H]", "Información de Fisher: cuánta información aportan los datos sobre β"], ["Var(β̂) ≈ I(β̂)⁻¹", "Errores estándar = raíz de la diagonal de (XᵀWX)⁻¹"]],
     example: { h: "Por qué importa", t: ["Clientes con p cercana a 0 o 1 aportan poca información (pᵢ(1 − pᵢ) pequeño)", "Por eso los eventos raros dan errores estándar grandes", "El paso de Newton-Raphson usa exactamente ∇ℓ y H (Módulo 3)", "El hess_inv de BFGS no sirve para errores estándar"] },
     notes: "En el laboratorio se calcula XᵀWX a mano y se reproducen exactamente los errores estándar de statsmodels." });

@@ -1,4 +1,4 @@
-const L = require("./lib");
+const L = require("./lib2");
 const OUT = process.argv[2];
 const IMG = "/home/claude/curso/img/m3s4/";
 const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } });
@@ -25,7 +25,7 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
 
   // ======================================================================= 1. SCORECARD
   L.sSection(D, { num: 1, title: "Del modelo al scorecard", sub: "Puntos que duplican los odds" });
-  L.sFormula(D, { title: "Escalamiento por PDO", formula: "Score = Offset + Factor · ln(odds)     Factor = PDO / ln 2     Offset = S₀ − Factor · ln(odds₀)", fsize: 22,
+  L.sFormula(D, { title: "Escalamiento por PDO", formula: "Score = Offset + Factor · ln(odds)     Factor = PDO / ln 2     Offset = S₀ − Factor · ln(odds₀)", tex: "\\text{Score} = \\text{Offset} + \\text{Factor}\\cdot\\ln(\\text{odds}) \\qquad \\text{Factor} = \\frac{\\text{PDO}}{\\ln 2} \\qquad \\text{Offset} = S_0 - \\text{Factor}\\cdot\\ln(\\text{odds}_0)", fsize: 22,
     where: [["odds", "Odds buenos:malos = e^−(α + Σ βⱼ WoEⱼ)"], ["S₀, odds₀", "Punto de anclaje: 600 puntos ↔ 50:1"], ["PDO", "Puntos para duplicar los odds: 20"], ["Puntosᵢⱼ", "−(βⱼ · WoEᵢⱼ + α/k) · Factor + Offset/k"], ["k", "Número de variables (12): el intercepto se reparte entre ellas"]],
     example: { h: "En el caso", t: ["Factor = 20 / ln 2 = 28,85", "Offset = 600 − 28,85 · ln 50 = 487,1", "Offset / k = 40,6 puntos base por variable", "Suma de puntos = fórmula (diferencia 2·10⁻¹³)", "optbinning.Scorecard da el mismo score (correlación 1,000000)"] } });
   L.sImage(D, { title: "La escala se verifica con los datos", img: IMG + "c05_0.png", wide: true,
@@ -58,7 +58,7 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
       [B("Divergencia"), "(μ_b − μ_m)² / ½(σ_b² + σ_m²)", "Supone normalidad; útil para comparar versiones"]] });
   L.sImage(D, { title: "Cómo se construye la curva ROC: 10 clientes", img: IMG + "c11_2.png", wide: true,
     points: ["Se recorre cada posible corte; en cada uno: % de buenos rechazados (eje x) y % de malos rechazados (eje y)", "Corte 583: se rechaza a J, I, H y G → 3 de 4 malos (75 %) y 1 de 6 buenos (17 %): el punto (0,17; 0,75)", "Unir los puntos de todos los cortes da la ROC; su área es el AUC = 0,792"] });
-  L.sFormula(D, { title: "El AUC es una probabilidad: el estadístico de Mann-Whitney", formula: "AUC = P( score_bueno > score_malo ) = (1 / n_b·n_m) · Σ_b Σ_m 1[ s_b > s_m ]", fsize: 21,
+  L.sFormula(D, { title: "El AUC es una probabilidad: el estadístico de Mann-Whitney", formula: "AUC = P( score_bueno > score_malo ) = (1 / n_b·n_m) · Σ_b Σ_m 1[ s_b > s_m ]", tex: "\\text{AUC} = P\\big(\\text{score}_{\\text{bueno}} > \\text{score}_{\\text{malo}}\\big) = \\frac{1}{n_b\\, n_m}\\sum_b\\sum_m \\mathbf{1}[s_b > s_m]", fsize: 21,
     where: [["n_b · n_m", "Número de pares bueno-malo"], ["1[s_b > s_m]", "1 si el bueno tiene más score (½ si empatan)"], ["AUC = 0,5", "Orden al azar"], ["AUC = 1", "Todos los buenos por encima de todos los malos"], ["Gini", "2·AUC − 1 (= Accuracy Ratio = Somers' D)"]],
     example: { h: "Los 10 clientes", t: ["6 buenos × 4 malos = 24 pares", "19 pares bien ordenados", "AUC = 19 / 24 = 0,792", "Gini = 0,583", "En el caso: AUC 2025 0,772 → 77 % de los pares bien ordenados"] } });
   L.sImage(D, { title: "El AUC mide cuánto se superponen buenos y malos", img: IMG + "c13_3.png", wide: true,
@@ -84,7 +84,7 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
   L.sCompare(D, { title: "Discriminación y calibración son preguntas distintas", left: { h: "Discriminación", icon: "D", items: ["¿Los malos tienen peor score que los buenos?", "Métricas: AUC, Gini, KS", "Invariante a cualquier transformación monótona", "Decide: a quién aprobar primero"] },
     right: { h: "Calibración", icon: "C", items: ["¿La PD de 5 % produce 5 malos de cada 100?", "Métricas: Brier, confiabilidad, Jeffreys, Hosmer-Lemeshow, Vasicek", "Cambia con el nivel del ciclo y la población", "Decide: provisiones, capital, precio, corte económico"] },
     verdict: "la escala de desarrollo da PD media 7,97 % en 2025, con tasa observada de 5,86 %: el orden se mantiene (AUC 0,772), el nivel no." });
-  L.sFormula(D, { title: "El score de Brier y su descomposición", formula: "BS = (1/n) Σ (pᵢ − yᵢ)²  =  Confiabilidad − Resolución + Incertidumbre", fsize: 26,
+  L.sFormula(D, { title: "El score de Brier y su descomposición", formula: "BS = (1/n) Σ (pᵢ − yᵢ)²  =  Confiabilidad − Resolución + Incertidumbre", tex: "\\text{BS} = \\frac{1}{n}\\sum_i (p_i - y_i)^2 = \\text{Confiabilidad} - \\text{Resolución} + \\text{Incertidumbre}", fsize: 26,
     where: [["Confiabilidad", "(1/n) Σ_k n_k (p̄_k − ȳ_k)²: error de calibración por tramo (menor es mejor)"], ["Resolución", "(1/n) Σ_k n_k (ȳ_k − ȳ)²: cuánto se separan las tasas de los tramos (discriminación)"], ["Incertidumbre", "ȳ(1 − ȳ): dificultad del problema, no depende del modelo"], ["BSS", "1 − BS / ȳ(1 − ȳ): mejora frente a dar la tasa promedio a todos"]],
     example: { h: "2S-2025, modelo original", t: ["BS = 0,05142", "Confiabilidad 0,00074", "Resolución 0,00437", "Incertidumbre 0,05562", "Recalibrado: confiabilidad 0,00007 (÷ 10)"] } });
   L.sTable(D, { title: "Métodos de recalibración: resultados (2S-2025)", colW: [2.9, 1.1, 1.1, 1.3, 1.4, 1.3, 1.0, 1.1, 1.0, 0.93], rowH: 0.58, fsize: 12,
@@ -108,7 +108,7 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
       ["G4", "1 461", "70", "8,0 %", "4,8 %", "[3,8 %; 6,0 %]", B("Sobreestimada", L.HEX.gold)], ["G5", "1 496", "74", "6,0 %", "4,9 %", "[3,9 %; 6,1 %]", B("Consistente", L.HEX.green)], ["G6", "1 494", "52", "4,9 %", "3,5 %", "[2,6 %; 4,5 %]", B("Sobreestimada", L.HEX.gold)],
       ["G7", "1 535", "38", "3,5 %", "2,5 %", "[1,8 %; 3,3 %]", B("Sobreestimada", L.HEX.gold)], ["G8", "1 546", "31", "2,6 %", "2,0 %", "[1,4 %; 2,8 %]", B("Consistente", L.HEX.green)], ["G9", "1 657", "17", "1,7 %", "1,0 %", "[0,6 %; 1,6 %]", B("Sobreestimada", L.HEX.gold)], ["G10 (mejor)", "1 686", "19", "0,7 %", "1,1 %", "[0,7 %; 1,7 %]", B("Consistente", L.HEX.green)]],
     note: "Jeffreys: DR ~ Beta(D + ½, N − D + ½), usada por el BCE en la validación IRB. Ningún grado está subestimado: la PD de desarrollo es conservadora para 2025. Aceptable para capital (TTC), no para provisiones (PIT)." });
-  L.sFormula(D, { title: "Vasicek: la tasa de malos depende del ciclo", formula: "DR | Z = Φ( [ Φ⁻¹(PD) − √ρ · Z ] / √(1 − ρ) )      q_α(DR) = Φ( [ Φ⁻¹(PD) + √ρ · Φ⁻¹(α) ] / √(1 − ρ) )", fsize: 19,
+  L.sFormula(D, { title: "Vasicek: la tasa de malos depende del ciclo", formula: "DR | Z = Φ( [ Φ⁻¹(PD) − √ρ · Z ] / √(1 − ρ) )      q_α(DR) = Φ( [ Φ⁻¹(PD) + √ρ · Φ⁻¹(α) ] / √(1 − ρ) )", tex: "\\text{DR} \\mid Z = \\Phi\\!\\left(\\frac{\\Phi^{-1}(\\text{PD}) - \\sqrt{\\rho}\\,Z}{\\sqrt{1-\\rho}}\\right) \\qquad\\qquad q_\\alpha(\\text{DR}) = \\Phi\\!\\left(\\frac{\\Phi^{-1}(\\text{PD}) + \\sqrt{\\rho}\\,\\Phi^{-1}(\\alpha)}{\\sqrt{1-\\rho}}\\right)", fsize: 19,
     where: [["Z", "Factor sistémico (el ciclo), normal estándar"], ["ρ", "Correlación de los clientes con el ciclo"], ["PD", "Probabilidad de incumplimiento media del modelo (TTC)"], ["Bandas", "Cuantiles de DR por Vasicek + ruido binomial de una cosecha finita (simulación)"]],
     example: { h: "En el caso", t: ["Var(Φ⁻¹(DR_t)) ≈ ρ / (1 − ρ)", "ρ estimado con 48 cosechas mensuales: 0,018", "Basilea (minorista \"otros\"): 0,03 a 0,16, más conservador", "Es el modelo detrás de la fórmula de capital IRB (Vasicek 2002, Gordy 2003)"] } });
   L.sImage(D, { title: "Cosechas: una base calibrada (TTC) con bandas de Vasicek", img: IMG + "c25_top.png", wide: true,
@@ -161,7 +161,7 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
       [B("Complementos"), "Swap set, bandas y zona gris, preaprobados", "Cambio de score, revisión humana, campañas"]] });
   L.sImage(D, { title: "Curva de estrategia y tasa de malos marginal", img: IMG + "c33_11.png", wide: true,
     points: ["Izquierda: cada corte es un punto de la frontera volumen-riesgo. Corte 540 → 84 % de aprobación con 3,4 % de malos; corte 580 → 42 % con 1,6 %", "Derecha: la tasa de malos promedio de los aprobados (verde) es mucho menor que la del cliente marginal (azul y oro)", "La decisión de mover el corte se toma con la tasa marginal: el equilibrio (PD 12,1 %) está en el score 533"] });
-  L.sFormula(D, { title: "La regla económica: PD de equilibrio", formula: "Aprobar si  m·(1 − PD) > L·PD   ⟺   PD < m/(m + L)   ⟺   odds > L/m", fsize: 24,
+  L.sFormula(D, { title: "La regla económica: PD de equilibrio", formula: "Aprobar si  m·(1 − PD) > L·PD   ⟺   PD < m/(m + L)   ⟺   odds > L/m", tex: "\\text{Aprobar si}\\ \\ m\\,(1-\\text{PD}) > L\\cdot\\text{PD} \\quad\\Longleftrightarrow\\quad \\text{PD} < \\frac{m}{m+L} \\quad\\Longleftrightarrow\\quad \\text{odds} > \\frac{L}{m}", fsize: 24,
     where: [["m", "Ganancia neta de un bueno: 8,25 % del monto"], ["L", "Pérdida de un malo: 60 % del monto"], ["PD*", "8,25 / 68,25 = 12,1 %"], ["L / m", "7,3 : 1 → con la escala recalibrada, score ≈ 533"]],
     example: { h: "Por qué marginal", t: ["En el corte 533, la tasa de malos promedio de los aprobados es 3,8 %", "Pero el cliente en el corte tiene 12 %", "Aprobar el siguiente cliente con PD 15 % destruye valor aunque el promedio siga bajo", "Requiere PD calibrada: con la PD de A1 o A2 el corte sería erróneo"] } });
   L.sTable(D, { title: "Seis metodologías, seis cortes (2025)", colW: [3.8, 1.0, 1.4, 1.6, 1.5, 1.5, 1.33], rowH: 0.6, fsize: 13,
@@ -172,7 +172,7 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
     note: "Los cortes van de 530 a 552. El equilibrio marginal (ex ante, con la PD) y la máxima utilidad (ex post, con datos) difieren en 4 puntos. El KS es el que más utilidad deja sobre la mesa: rechaza a 1 de cada 4 buenos." });
   L.sImage(D, { title: "Utilidad por corte y RAROC del cliente marginal", img: IMG + "c35_12.png", wide: true,
     points: ["La curva de utilidad es plana entre 530 y 545 (S/ 21,2-21,7 MM): varias metodologías caen en la meseta; el KS (552) ya está en la bajada", "RAROC = (m·(1 − PD) − L·PD − opex) / capital de Basilea. El cliente marginal alcanza el 15 % en el score 543: más exigente que el equilibrio contable porque además remunera el capital"] });
-  L.sFormula(D, { title: "RAROC con capital regulatorio", formula: "RAROC = [ m·(1 − PD) − L·PD − opex ] / ( K(PD) · EAD )        K = LGD · [ Φ( (Φ⁻¹(PD) + √ρ·Φ⁻¹(0,999)) / √(1 − ρ) ) − PD ]", fsize: 15,
+  L.sFormula(D, { title: "RAROC con capital regulatorio", formula: "RAROC = [ m·(1 − PD) − L·PD − opex ] / ( K(PD) · EAD )        K = LGD · [ Φ( (Φ⁻¹(PD) + √ρ·Φ⁻¹(0,999)) / √(1 − ρ) ) − PD ]", tex: "\\begin{gathered}\\text{RAROC} = \\frac{m\\,(1-\\text{PD}) - L\\cdot\\text{PD} - \\text{opex}}{K(\\text{PD})\\cdot\\text{EAD}} \\\\[6pt] K = \\text{LGD}\\cdot\\left[\\Phi\\!\\left(\\frac{\\Phi^{-1}(\\text{PD}) + \\sqrt{\\rho}\\,\\Phi^{-1}(0{,}999)}{\\sqrt{1-\\rho}}\\right) - \\text{PD}\\right]\\end{gathered}", fsize: 15,
     where: [["m, L", "8,25 % y 60 % del monto"], ["opex", "1 % del monto"], ["ρ(PD)", "Minorista \"otros\": de 0,16 (PD baja) a 0,03 (PD alta)"], ["Tasa mínima", "15 % (costo del capital)"]],
     example: { h: "Lectura", t: ["Con PD 1 %, el capital es bajo y el RAROC supera el 100 %", "Con PD alta, la pérdida esperada consume el margen y el RAROC se vuelve negativo", "Corte RAROC: 543, 6 puntos por encima del óptimo contable", "Conecta el corte con el capital y el pricing (Módulo 10)"] } });
   L.sImage(D, { title: "Sensibilidad e incertidumbre del corte", img: IMG + "c37_13.png", wide: true,
@@ -191,7 +191,7 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
     rows: [["500", "1,6 : 1", "39,0 %", "30,1 %", "Rechazo"], ["520", "3,1 : 1", "24,2 %", "17,7 %", "Rechazo / revisión"], ["540", "6,3 : 1", "13,8 %", "9,7 %", "Cerca del corte"], ["560", "12,5 : 1", "7,4 %", "5,1 %", "Aprobar"],
       ["580", "25 : 1", "3,9 %", "2,6 %", "Candidato a preaprobado"], ["600", "50 : 1", "2,0 %", "1,3 %", "Punto de anclaje"], ["640", "200 : 1", "0,5 %", "0,3 %", "Riesgo muy bajo"], ["680", "800 : 1", "0,1 %", "0,1 %", "Preaprobado prioritario"]],
     note: "Cada 20 puntos se duplican los odds de la escala. La PD recalibrada aplica el desplazamiento del intercepto (δ = −0,398): misma escala de puntos, distinta PD según el período." });
-  L.sFormula(D, { title: "Preaprobados: un corte más exigente", formula: "VE por oferta = r · M · [ m · (1 − PD_r) − L · PD_r ] − c        PD_r = 1,5 × PD", fsize: 22,
+  L.sFormula(D, { title: "Preaprobados: un corte más exigente", formula: "VE por oferta = r · M · [ m · (1 − PD_r) − L · PD_r ] − c        PD_r = 1,5 × PD", tex: "\\text{VE por oferta} = r\\cdot M\\cdot\\big[m\\,(1-\\text{PD}_r) - L\\cdot\\text{PD}_r\\big] - c \\qquad\\qquad \\text{PD}_r = 1{,}5\\times\\text{PD}", fsize: 22,
     where: [["r", "Tasa de respuesta a la campaña: 6 %"], ["M", "Monto ofrecido: cuota libre hasta RCI 35 %, 36 meses, TEA 25 %, tope S/ 60 000"], ["PD_r", "PD de los que responden: mayor (selección adversa en la respuesta)"], ["c", "Costo por oferta: S/ 5"]],
     example: { h: "Por qué más exigente", t: ["No hay revisión humana", "Responden los que más necesitan crédito", "El monto debe respetar la capacidad de pago", "Corte = máx.(corte económico, corte de apetito)", "Económico 548; apetito (malos ≤ 2 %) 570"] } });
   L.sImage(D, { title: "Embudo, valor esperado y montos de los preaprobados", img: IMG + "c43_14.png", wide: true,

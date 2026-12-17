@@ -1,4 +1,4 @@
-const L = require("./lib");
+const L = require("./lib2");
 const OUT = process.argv[2];
 
 (async () => {
@@ -46,7 +46,7 @@ const OUT = process.argv[2];
       ["Consistencia", "Reglas cruzadas", { text: "DAYS_EMPLOYED = 365243 en 10 703 pensionistas", options: { color: L.HEX.gold, bold: true } }],
       ["Oportunidad", "Fecha de corte y rezago de la fuente", "Documentar en cada entrega"]],
     note: "Todo control que falla necesita un dueño, un umbral y una acción documentada. Fuente: notebook M01_S04, sección 1." });
-  L.sFormula(D, { title: "Monitoreo de estabilidad: PSI", formula: "PSI = Σ (a_i − e_i) · ln(a_i / e_i)", fsize: 34,
+  L.sFormula(D, { title: "Monitoreo de estabilidad: PSI", formula: "PSI = Σ (a_i − e_i) · ln(a_i / e_i)", tex: "\\text{PSI} = \\sum_i \\left(a_i - e_i\\right)\\cdot \\ln\\frac{a_i}{e_i}", fsize: 34,
     where: [["e_i", "% de la población de desarrollo en el tramo i"], ["a_i", "% de la población actual en el tramo i"], ["< 0,10", "Estable (verde)"], ["0,10 – 0,25 / > 0,25", "Vigilar (ámbar) / cambio relevante (rojo)"]],
     example: { h: "Qué monitorear", t: ["Estabilidad: PSI del score y de cada variable (CSI)", "Discriminación: AUC / Gini por período", "Calibración: PD predicha vs. tasa observada", "Uso: overrides y excepciones"] } });
   L.sTable(D, { title: "Un modelo puede ordenar bien y estar mal calibrado", colW: [1.6, 2.0, 1.6, 1.6, 2.2, 2.2], w: 11.2, rowH: 0.6,

@@ -1,4 +1,4 @@
-const L = require("./lib");
+const L = require("./lib2");
 const OUT = process.argv[2];
 const IMG = "/home/claude/curso/img/m4s3/";
 const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } });
@@ -49,7 +49,7 @@ const G = (t) => ({ text: t, options: { bold: true, color: L.HEX.green } });
     points: ["Ronda 1: todos pesan igual y el tocón hace el mejor corte vertical posible (ε = 0,30)", "Los mal clasificados crecen; el tocón de la ronda 2 se ve obligado a atenderlos, y así sucesivamente", "Tras 20 rondas el peso se concentra en los casos difíciles, cerca de la frontera de la elipse: el 10 % más pesado acumula 26 % del peso"] });
   L.sImage(D, { title: "Sumar modelos débiles construye la forma", img: IMG + "c06_1.png", wide: true,
     points: ["Un tocón solo corta el plano con una recta: alto sesgo (error 30 %)", "10 tocones ya dibujan un rectángulo (error 4,3 %); con 30 y 300 la frontera se redondea hacia la elipse. Con 300, el error de entrenamiento llega a 0 %: memoriza la muestra", "El random forest llega a una frontera parecida por el camino contrario: promedia árboles profundos para bajar su varianza", "En 20 000 casos nuevos: AdaBoost 96,9 % de exactitud, random forest 96,3 %"] });
-  L.sFormula(D, { title: "¿Por qué funciona? La pérdida exponencial", formula: "L(y, F) = e^(−yF(x))          wᵢ⁽ᵐ⁾ ∝ e^(−yᵢ Fₘ₋₁(xᵢ))", fsize: 26,
+  L.sFormula(D, { title: "¿Por qué funciona? La pérdida exponencial", formula: "L(y, F) = e^(−yF(x))          wᵢ⁽ᵐ⁾ ∝ e^(−yᵢ Fₘ₋₁(xᵢ))", tex: "L(y, F) = e^{-y F(x)} \\qquad\\qquad w_i^{(m)} \\propto e^{-y_i F_{m-1}(x_i)}", fsize: 26,
     where: [["yF", "Margen: positivo si el caso está bien clasificado; grande si lo está con holgura"], ["e^(−yF)", "Castiga exponencialmente los márgenes negativos"], ["wᵢ", "El peso de AdaBoost es exactamente |∂L/∂F|: la magnitud del gradiente (sección 2)"], ["F*", "Minimizador poblacional: ½ log[P(y=1|x)/P(y=−1|x)]"]],
     example: { h: "Friedman, Hastie y Tibshirani (2000)", t: ["AdaBoost = modelo aditivo ajustado por etapas", "Cada ronda minimiza la pérdida exponencial dado lo anterior", "Consecuencia: un caso muy mal clasificado (p. ej. una etiqueta errada) puede acaparar el peso"] } });
   L.sImage(D, { title: "El costo de la pérdida exponencial: ruido en la etiqueta", img: IMG + "c08_2.png", wide: true,
@@ -82,7 +82,7 @@ const G = (t) => ({ text: t, options: { bold: true, color: L.HEX.green } });
   L.sCompare(D, { title: "De parámetros a funciones (Friedman, secciones 2-3)", left: { h: "Espacio de parámetros", icon: "P", items: ["Buscamos P* = argmin Φ(P)", "Gradiente gₘ = ∂Φ/∂P en Pₘ₋₁", "Paso: Pₘ = Pₘ₋₁ − ρₘ gₘ", "Solución: P* = Σₘ pasos", "Forma de F fijada de antemano (lineal en log-odds)"] },
     right: { h: "Espacio de funciones", icon: "F", items: ["Buscamos F* = argmin E[L(y, F(x))]", "Gradiente en cada punto: ∂L(yᵢ, F(xᵢ))/∂F(xᵢ)", "Pseudo-residuos ỹᵢ = −gradiente; en PD: ỹᵢ = yᵢ − pᵢ", "Un árbol aproxima −g por mínimos cuadrados para generalizar a cualquier x", "Solución: F(x) = F₀ + Σₘ ρₘ hₘ(x); la forma la descubren los datos"] },
     verdict: "cada árbol es un paso de descenso de gradiente; el modelo final es la suma de los pasos." });
-  L.sFormula(D, { title: "El gradiente en el espacio de funciones", formula: "ỹᵢₘ = −[ ∂L(yᵢ, F(xᵢ)) / ∂F(xᵢ) ] evaluado en F = Fₘ₋₁", fsize: 24,
+  L.sFormula(D, { title: "El gradiente en el espacio de funciones", formula: "ỹᵢₘ = −[ ∂L(yᵢ, F(xᵢ)) / ∂F(xᵢ) ] evaluado en F = Fₘ₋₁", tex: "\\tilde y_{im} = -\\left[\\frac{\\partial L(y_i, F(x_i))}{\\partial F(x_i)}\\right]_{F = F_{m-1}}", fsize: 24,
     where: [["Problema 1", "El gradiente solo existe en los n puntos de entrenamiento"], ["Problema 2", "Avanzar libremente en esos n puntos = memorizar la muestra"], ["Solución", "Ajustar un árbol h(x; a) a los ỹᵢ (ec. 11): la \"proyección\" del gradiente sobre funciones simples"], ["Paso", "ρₘ = argmin Σ L(yᵢ, Fₘ₋₁ + ρ h(xᵢ)) con la pérdida original (ec. 12)"], ["En PD", "L = log(1 + e^F) − yF  ⇒  ỹ = y − p: observado menos PD predicha"]],
     example: { h: "Intuición", t: ["El pseudo-residuo dice dónde y cuánto se equivoca el modelo", "El árbol agrupa clientes parecidos y promedia sus residuos", "Clientes parecidos se mueven juntos: eso es lo que generaliza"] } });
   L.sImage(D, { title: "El descenso, paso a paso (simulación con PD conocida)", img: IMG + "c19_6.png", wide: true,
@@ -133,7 +133,7 @@ const G = (t) => ({ text: t, options: { bold: true, color: L.HEX.green } });
 
   // ======================= 4. GB EN LA PRÁCTICA =======================
   L.sSection(D, { num: 4, title: "El gradient boosting en la práctica", sub: "Qué es, cómo se usa y cómo se compara" });
-  L.sFormula(D, { title: "¿Qué es un modelo de gradient boosting para PD?", formula: "F_M(x) = F₀ + ν Σₘ hₘ(x)          PD(x) = 1 / (1 + e^(−F_M(x)))", fsize: 24,
+  L.sFormula(D, { title: "¿Qué es un modelo de gradient boosting para PD?", formula: "F_M(x) = F₀ + ν Σₘ hₘ(x)          PD(x) = 1 / (1 + e^(−F_M(x)))", tex: "F_M(x) = F_0 + \\nu\\sum_m h_m(x) \\qquad\\qquad \\text{PD}(x) = \\frac{1}{1 + e^{-F_M(x)}}", fsize: 24,
     where: [["F₀", "Log-odds de la tasa de malos: el \"intercepto\""], ["hₘ(x)", "Árbol pequeño (p. ej. 8 hojas) ajustado a los residuos y − p que dejaron los anteriores"], ["ν", "Tasa de aprendizaje: cuánto se avanza en cada paso"], ["M", "Número de árboles: cuántos pasos se dan"]],
     example: { h: "Frente a la logística", t: ["Ambos viven en la escala log-odds", "Logística: cada término es βⱼxⱼ, lineal y aditivo", "Boosting: cada término es un árbol que captura no linealidades e interacciones", "Con J = 2 (tocones) el boosting es un modelo aditivo, como un scorecard"] } });
   L.sCode(D, { title: "Mismo código, tres modelos", left: { h: "Logística y random forest", size: 11.5, code: "from sklearn.linear_model import LogisticRegression\nfrom sklearn.ensemble import RandomForestClassifier\n\nlr = make_pipeline(StandardScaler(),\n                   LogisticRegression(max_iter=2000))\n\nrf = RandomForestClassifier(\n    n_estimators=300,      # árboles en paralelo\n    max_features=3,        # sorteo de variables\n    min_samples_leaf=50,   # árboles profundos\n    n_jobs=-1)\n\nfor m in (lr, rf):\n    m.fit(X, y)\n    pd_2025 = m.predict_proba(X_oot)[:, 1]" },
@@ -172,7 +172,7 @@ const G = (t) => ({ text: t, options: { bold: true, color: L.HEX.green } });
     { h: "TreeBoost: un paso por hoja", t: ["El algoritmo 1 usa un solo ρ para todo el árbol", "TreeBoost optimiza un γ por región: J pasos por iteración"] },
     { h: "Newton en cada hoja", t: ["Sin forma cerrada para la binomial: Friedman usa un paso de Newton-Raphson", "Gradiente / curvatura, igual que IRLS en la logística"] },
   ], notes: "Es el algoritmo que implementa GradientBoostingClassifier y el antecedente directo de XGBoost, que generaliza la idea de usar gradiente y curvatura en cada hoja." });
-  L.sFormula(D, { title: "Derivación para clasificación binaria", formula: "F*(x) = ½ log[ P(y=1|x) / P(y=−1|x) ]          γⱼₘ = Σ ỹᵢ / Σ |ỹᵢ| (2 − |ỹᵢ|)", fsize: 22,
+  L.sFormula(D, { title: "Derivación para clasificación binaria", formula: "F*(x) = ½ log[ P(y=1|x) / P(y=−1|x) ]          γⱼₘ = Σ ỹᵢ / Σ |ỹᵢ| (2 − |ỹᵢ|)", tex: "F^{*}(x) = \\frac12\\log\\frac{P(y=1\\mid x)}{P(y=-1\\mid x)} \\qquad\\qquad \\gamma_{jm} = \\frac{\\sum_{x_i\\in R_{jm}} \\tilde y_i}{\\sum_{x_i\\in R_{jm}} \\lvert\\tilde y_i\\rvert\\,(2 - \\lvert\\tilde y_i\\rvert)}", fsize: 22,
     where: [["Pérdida", "Deviance binomial L = log(1 + e^(−2yF)) con y ∈ {−1, 1}"], ["F₀", "½ log[(1 + ȳ)/(1 − ȳ)]: la mitad del log-odds"], ["ỹᵢ", "2yᵢ / (1 + exp(2yᵢFₘ₋₁(xᵢ)))"], ["γⱼₘ", "Paso de Newton en cada hoja (ec. 23): gradiente / curvatura, con |ỹ|(2 − |ỹ|) = 4p(1 − p)"], ["PD", "p(x) = 1 / (1 + e^(−2F(x)))"]],
     example: { h: "En el caso (iteración 1)", t: ["F₀ = −1,1763 = ½ · log-odds de 8,69 %", "ỹ de los buenos = −0,174; de los malos = +1,826", "150 árboles de 8 hojas desde cero: 24 s", "AUC 2025: propio 0,7515 = scikit-learn 0,7515"] },
     notes: "scikit-learn parametriza con y ∈ {0,1} y F igual al log-odds completo; las diferencias de escala se compensan exactamente." });
@@ -193,7 +193,7 @@ const G = (t) => ({ text: t, options: { bold: true, color: L.HEX.green } });
 
   // ======================= 6. REGULARIZACIÓN =======================
   L.sSection(D, { num: 6, title: "Regularización", sub: "Shrinkage, iteraciones y submuestreo" });
-  L.sFormula(D, { title: "Shrinkage (sección 5) y boosting estocástico (Friedman, 2002)", formula: "Fₘ(x) = Fₘ₋₁(x) + ν · Σⱼ γⱼₘ 1(x ∈ Rⱼₘ),     0 < ν ≤ 1", fsize: 26,
+  L.sFormula(D, { title: "Shrinkage (sección 5) y boosting estocástico (Friedman, 2002)", formula: "Fₘ(x) = Fₘ₋₁(x) + ν · Σⱼ γⱼₘ 1(x ∈ Rⱼₘ),     0 < ν ≤ 1", tex: "F_m(x) = F_{m-1}(x) + \\nu\\cdot\\sum_j \\gamma_{jm}\\,\\mathbf{1}(x \\in R_{jm}), \\qquad 0 < \\nu \\le 1", fsize: 26,
     where: [["ν", "Tasa de aprendizaje: cuánto se avanza en cada paso"], ["M", "Número de árboles: se elige junto con ν"], ["J", "Hojas por árbol: controla el orden de las interacciones (sección 7)"], ["Submuestreo", "Cada árbol con una submuestra sin reposición (≈ 50 %): menos varianza y menos tiempo"]],
     example: { h: "Hallazgo de Friedman", t: ["ν pequeño (≤ 0,1) mejora mucho el error de prueba", "A cambio requiere más iteraciones", "En la práctica: fijar ν y elegir M con early stopping (S4)"] } });
   L.sImage(D, { title: "Shrinkage en la cartera: el patrón que reporta Friedman", img: IMG + "c50_17.png",

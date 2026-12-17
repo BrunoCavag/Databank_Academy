@@ -1,4 +1,4 @@
-const L = require("./lib");
+const L = require("./lib2");
 const OUT = process.argv[2];
 const IMG = "/home/claude/curso/img/m3s3/";
 const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } });
@@ -24,10 +24,10 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
 
   // ======================================================================= 1. WoE e IV
   L.sSection(D, { num: 1, title: "Weight of Evidence e Information Value", sub: "La escala de evidencia del scoring tradicional" });
-  L.sFormula(D, { title: "¿Qué es el Weight of Evidence?", formula: "WoEᵢ = ln( gᵢ / bᵢ ) = ln( Gᵢ / Bᵢ ) − ln( G / B )", fsize: 32,
+  L.sFormula(D, { title: "¿Qué es el Weight of Evidence?", formula: "WoEᵢ = ln( gᵢ / bᵢ ) = ln( Gᵢ / Bᵢ ) − ln( G / B )", tex: "\\text{WoE}_i = \\ln\\frac{g_i}{b_i} = \\ln\\frac{G_i}{B_i} - \\ln\\frac{G}{B}", fsize: 32,
     where: [["gᵢ, bᵢ", "% de todos los buenos y % de todos los malos que caen en el tramo i"], ["Gᵢ / Bᵢ", "Odds bueno:malo del tramo"], ["G / B", "Odds bueno:malo de la cartera"], ["WoE > 0", "Menos riesgo que el promedio (convención clásica y de optbinning)"], ["WoE < 0", "Más riesgo que el promedio"]],
     example: { h: "Leerlo en una frase", t: ["El WoE es la diferencia de log-odds entre el tramo y la cartera", "WoE = 0: el tramo tiene el riesgo promedio", "WoE = +0,69: odds bueno:malo el doble que la cartera", "WoE = −0,69: la mitad"] } });
-  L.sFormula(D, { title: "La interpretación bayesiana: el peso de la evidencia", formula: "ln O(bueno | i) = ln O(bueno) + ln[ P(i | bueno) / P(i | malo) ]", fsize: 26,
+  L.sFormula(D, { title: "La interpretación bayesiana: el peso de la evidencia", formula: "ln O(bueno | i) = ln O(bueno) + ln[ P(i | bueno) / P(i | malo) ]", tex: "\\ln O(\\text{bueno} \\mid i) = \\ln O(\\text{bueno}) + \\ln\\frac{P(i \\mid \\text{bueno})}{P(i \\mid \\text{malo})}", fsize: 26,
     where: [["ln O(bueno | i)", "Log-odds posterior: lo que creemos después de ver el tramo"], ["ln O(bueno)", "Log-odds a priori: la cartera completa"], ["P(i|bueno)/P(i|malo)", "Razón de verosimilitud: el WoE del tramo"], ["Suma de WoE", "Si las variables fueran condicionalmente independientes, la evidencia se suma (naive Bayes)"]],
     example: { h: "La idea de Turing y Good", t: ["Cada pieza de evidencia mueve el log-odds en una cantidad: su peso", "Empezar en el prior y sumar pesos", "Es exactamente la lógica aditiva del scorecard", "El supuesto de independencia es el talón de Aquiles"] } });
   L.sTimeline(D, { title: "Historia del WoE y del IV en el riesgo de crédito", events: [
@@ -63,7 +63,7 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
     header: ["Ocupación (muestra de 400)", "Clientes", "Malos", "WoE sin suavizar", "WoE con +0,5"],
     rows: [["Cooking staff", "7", "0", B("+∞", L.HEX.crimson), "+0,737"], ["Medicine staff", "7", "0", B("+∞", L.HEX.crimson), "+0,737"], ["Security staff", "10", "0", B("+∞", L.HEX.crimson), "+1,073"], ["Accountants", "15", "1", "+0,548", "+0,298"], ["Low-skill Laborers", "7", "1", "−0,299", "−0,505"]],
     side: ["Soluciones:", "Suavizar: sumar 0,5 a buenos y malos (Haldane-Anscombe, como Firth en la sesión 1)", "Fusionar el tramo con su vecino", "Imponer un tamaño mínimo por tramo (optbinning, fastwoe)", "Medir el error estándar del WoE (fastwoe)"] });
-  L.sFormula(D, { title: "¿Qué es el Information Value?", formula: "IV = Σᵢ (gᵢ − bᵢ) · ln(gᵢ / bᵢ) = D_KL(g ‖ b) + D_KL(b ‖ g)", fsize: 26,
+  L.sFormula(D, { title: "¿Qué es el Information Value?", formula: "IV = Σᵢ (gᵢ − bᵢ) · ln(gᵢ / bᵢ) = D_KL(g ‖ b) + D_KL(b ‖ g)", tex: "\\text{IV} = \\sum_i (g_i - b_i)\\cdot\\ln\\frac{g_i}{b_i} = D_{KL}(g\\,\\Vert\\,b) + D_{KL}(b\\,\\Vert\\,g)", fsize: 26,
     where: [["Cada término", "(gᵢ − bᵢ) y ln(gᵢ/bᵢ) tienen el mismo signo: todos los tramos suman ≥ 0"], ["D_KL", "Divergencia de Kullback-Leibler entre distribuciones de buenos y malos"], ["IV", "Divergencia J simétrica (Kullback, 1959): cuánto se separan buenos y malos"], ["IV = 0", "La variable distribuye igual a buenos y malos: no discrimina"]],
     example: { h: "EXT_SOURCE_2 en 10 deciles", t: ["IV = 0,632", "= KL(g‖b) 0,323 + KL(b‖g) 0,309", "Tipo de ingreso: IV = 0,138", "Pensioner aporta 0,093 del 0,138"] } });
   L.sTable(D, { title: "Cómo interpretar el IV", colW: [2.2, 2.6, 4.0, 3.33], rowH: 0.62, fsize: 14,
@@ -142,7 +142,7 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
       [B("predict_proba / predict_ci"), "PD (naive Bayes) con intervalo de confianza"], [B("WeightOfEvidence"), "Explicación por cliente: contribución de cada variable"], [B("finetune"), "Recalibra los WoE con datos nuevos, manteniendo los tramos"],
       [B("JointWoe / SoftmaxWoe"), "Pesos de tramos ajustados conjuntamente (logística L2); versión multiclase en cadena"], [B("metrics / plots"), "Somers' D, contribuciones al Gini, curvas CAP (plot_performance)"]],
     note: "xRiskLab, 2025 (versión 0.3.3 en este notebook). La API está en beta." });
-  L.sFormula(D, { title: "El WoE con su incertidumbre", formula: "SE(WoEᵢ) = √( 1/malosᵢ + 1/buenosᵢ )        IC 95 % = WoEᵢ ± 1,96 · SE", fsize: 24,
+  L.sFormula(D, { title: "El WoE con su incertidumbre", formula: "SE(WoEᵢ) = √( 1/malosᵢ + 1/buenosᵢ )        IC 95 % = WoEᵢ ± 1,96 · SE", tex: "\\text{SE}(\\text{WoE}_i) = \\sqrt{\\frac{1}{\\text{malos}_i} + \\frac{1}{\\text{buenos}_i}} \\qquad\\qquad \\text{IC 95\\,\\%} = \\text{WoE}_i \\pm 1{,}96\\cdot\\text{SE}", fsize: 24,
     where: [["Convención", "En fastwoe WoE > 0 = MÁS riesgo (log-odds de incumplir del tramo − cartera): al revés que optbinning"], ["SE", "Depende sobre todo del número de malos del tramo"], ["IV", "SE por método delta; n_ef · IV ~ χ²(k − 1) bajo \"sin poder\""], ["n_ef", "malos · buenos / (malos + buenos)"]],
     example: { h: "Ejemplos del caso", t: ["Laborers: 8 971 clientes, WoE +0,365, SE 0,032", "Cleaning staff: 698 clientes, WoE −0,011, SE 0,135: IC [−0,28; +0,25] cruza el cero", "Unemployed (25 clientes, 1 malo): SE > 1: sin evidencia real"] } });
   L.sTable(D, { title: "Métodos de binning de fastwoe", colW: [4.6, 1.8, 2.8, 2.6], rowH: 0.62, fsize: 15, w: 11.8,

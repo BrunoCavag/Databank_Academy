@@ -1,4 +1,4 @@
-const L = require("./lib");
+const L = require("./lib2");
 const OUT = process.argv[2];
 const IMG = "/home/claude/curso/img/m4s1/";
 const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } });
@@ -87,7 +87,7 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
 
   // ======================================================================= 2. IMPUREZA
   L.sSection(D, { num: 2, title: "Impureza y partición óptima", sub: "¿Qué pregunta separa mejor a buenos y malos?" });
-  L.sFormula(D, { title: "Impureza de un nodo y reducción por una partición", formula: "ΔI(s, t) = i(t) − p_L · i(t_L) − p_R · i(t_R)", fsize: 30,
+  L.sFormula(D, { title: "Impureza de un nodo y reducción por una partición", formula: "ΔI(s, t) = i(t) − p_L · i(t_L) − p_R · i(t_R)", tex: "\\Delta I(s, t) = i(t) - p_L\\, i(t_L) - p_R\\, i(t_R)", fsize: 30,
     where: [["Gini", "i(t) = 1 − Σⱼ p(j|t)² = 2p(1 − p) con dos clases"], ["Entropía", "i(t) = −Σⱼ p(j|t) log₂ p(j|t)"], ["Error", "i(t) = 1 − maxⱼ p(j|t) = mín(p, 1 − p)"], ["p_L, p_R", "Proporción de clientes del nodo que va a cada hijo"], ["s*", "Partición elegida: argmax ΔI(s, t) sobre variables y cortes"]],
     example: { h: "Propiedades (def. 2.5)", t: ["Máxima con clases mezcladas por igual", "Cero en un nodo puro", "Simétrica", "Estrictamente cóncava (Gini, entropía) → toda partición útil tiene ΔI > 0"] } });
   L.sTable(D, { title: "La impureza en cinco nodos", colW: [3.0, 1.2, 1.2, 1.3, 1.3, 1.4, 1.2], rowH: 0.6, fsize: 14, w: 10.6,
@@ -129,7 +129,7 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
     header: ["Cliente real", "Se aprueba", "Se rechaza"],
     rows: [[B("Bueno"), B("Gana el margen: 8,25 % del monto", L.HEX.green), B("Costo de oportunidad: 8,25 %", L.HEX.gold)], [B("Malo"), B("Pérdida: 60 % del monto (EAD 80 % × LGD 75 %)", L.HEX.crimson), "0"]],
     side: ["Regla de mínimo costo esperado: rechazar una hoja si p · 0,60 > (1 − p) · 0,0825", "⟺ p(malo | hoja) > 0,0825 / 0,6825 = 12,1 %", "La regla de mayoría (p > 50 %) solo es correcta si ambos errores cuestan lo mismo", "Es la misma PD de equilibrio del Módulo 3"] });
-  L.sFormula(D, { title: "Costos de mala clasificación como priors alterados", formula: "π′(j) = C(j) · π(j) / Σₖ C(k) · π(k)          C(j) = Σᵢ C(i | j)", fsize: 24,
+  L.sFormula(D, { title: "Costos de mala clasificación como priors alterados", formula: "π′(j) = C(j) · π(j) / Σₖ C(k) · π(k)          C(j) = Σᵢ C(i | j)", tex: "\\pi'(j) = \\frac{C(j)\\,\\pi(j)}{\\sum_k C(k)\\,\\pi(k)} \\qquad\\qquad C(j) = \\sum_i C(i \\mid j)", fsize: 24,
     where: [["π(j)", "Prior de la clase j (proporción en la población)"], ["C(i | j)", "Costo de clasificar como i a un caso de clase j"], ["π′(j)", "Prior alterado: el árbol se construye como si los malos fueran más frecuentes"], ["class_weight", "En scikit-learn: pesos proporcionales a C(j), en la impureza y en la asignación de hojas"]],
     example: { h: "En el caso", t: ["Priors originales: 91,3 % / 8,7 %", "Peso L/m = 0,60 / 0,0825 = 7,3", "Priors alterados: 59,1 % / 40,9 %", "Breiman et al., sección 4.4"] } });
   L.sTable(D, { title: "Efecto del peso de un malo en el árbol (profundidad 4)", colW: [1.3, 1.5, 1.7, 1.3, 1.4, 1.5, 1.6, 1.8], rowH: 0.56, fsize: 12,
@@ -160,7 +160,7 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
     points: ["Profundidad 7: hasta 128 hojas, reglas de 7 condiciones; imposible de explicar al comité o al cliente", "8 hojas: reglas de 3 condiciones, PD de 2,5 % a 55,6 %, y un AUC 2025 casi igual"] });
   L.sImage(D, { title: "Por qué no basta una regla de parada: el efecto horizonte", img: IMG + "c33_10.png", wide: true,
     points: ["XOR: 20 % de malos en los cuadrantes opuestos, 3 % en los demás. Ninguna variable sola informa", "En la raíz, el mejor ΔI es 0,00005 (un corte inútil en el borde): una regla de parada se detiene con AUC 0,500", "Si se deja crecer, los niveles 2-4 reducen la impureza 311 veces más y el árbol alcanza AUC 0,715 (PD verdadera: 0,712)"] });
-  L.sFormula(D, { title: "Costo-complejidad y el eslabón más débil (cap. 3)", formula: "R_α(T) = R(T) + α · |T̃|          g(t) = [R(t) − R(T_t)] / (|T̃_t| − 1)", fsize: 24,
+  L.sFormula(D, { title: "Costo-complejidad y el eslabón más débil (cap. 3)", formula: "R_α(T) = R(T) + α · |T̃|          g(t) = [R(t) − R(T_t)] / (|T̃_t| − 1)", tex: "R_\\alpha(T) = R(T) + \\alpha\\,\\lvert\\tilde T\\rvert \\qquad\\qquad g(t) = \\frac{R(t) - R(T_t)}{\\lvert\\tilde T_t\\rvert - 1}", fsize: 24,
     where: [["R(T)", "Costo del árbol T (impureza ponderada de las hojas en scikit-learn)"], ["|T̃|", "Número de hojas: penalización por complejidad"], ["T_t", "Rama que cuelga del nodo t"], ["g(t)", "α al que conviene colapsar la rama T_t en la hoja t"], ["Weakest link", "Podar el nodo con menor g(t); repetir → secuencia anidada T₁ ⊃ T₂ ⊃ … ⊃ {raíz}"]],
     example: { h: "Resultado clave (teorema 3.10)", t: ["Para cada α existe un único subárbol mínimo que minimiza R_α", "Los subárboles óptimos son anidados", "Basta calcular una secuencia de árboles, no todos los subárboles posibles"] } });
   L.sTable(D, { title: "Weakest link a mano: un árbol de 6 hojas", colW: [0.9, 2.3, 1.2, 1.7, 1.7, 1.3, 1.5], rowH: 0.55, fsize: 13, w: 10.6,
@@ -186,7 +186,7 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
       [B("Dirección mayoritaria"), "Mandar el caso al hijo con más clientes", "Igual para todos los clientes"], [B("Surrogates (CART)", L.HEX.green), "Usar otra variable que imita la partición", "Ayuda solo si existe una variable parecida"],
       [B("Dirección aprendida"), "Aprender en el entrenamiento a qué lado van los faltantes (XGBoost, scikit-learn ≥ 1.3)", "Requiere faltantes en el entrenamiento con el mismo mecanismo"]],
     note: "Un surrogate es una partición sustituta: si falta EXT2 para la pregunta \"¿EXT2 ≤ 0,372?\", CART pregunta por otra variable que mande al cliente al mismo lado con la mayor probabilidad." });
-  L.sFormula(D, { title: "Qué es un surrogate (Breiman et al., sección 5.3)", formula: "λ(s* | s̃ₘ) = [ mín(p_L, p_R) − (1 − p(s*, s̃ₘ)) ] / mín(p_L, p_R)", fsize: 26,
+  L.sFormula(D, { title: "Qué es un surrogate (Breiman et al., sección 5.3)", formula: "λ(s* | s̃ₘ) = [ mín(p_L, p_R) − (1 − p(s*, s̃ₘ)) ] / mín(p_L, p_R)", tex: "\\lambda(s^{*} \\mid \\tilde s_m) = \\frac{\\min(p_L, p_R) - \\big(1 - p(s^{*}, \\tilde s_m)\\big)}{\\min(p_L, p_R)}", fsize: 26,
     where: [["s*", "Partición principal del nodo (p. ej., EXT2 ≤ 0,372)"], ["s̃ₘ", "Mejor partición de otra variable xₘ para imitar a s*"], ["p(s*, s̃ₘ)", "P(ambas mandan el caso al mismo lado): % de acuerdo"], ["mín(p_L, p_R)", "Error de la regla de mayoría (mandar todo al hijo grande)"], ["λ", "1 = imita perfecto; ≤ 0 = no mejor que la mayoría → se descarta"]],
     example: { h: "Cómo se usa", t: ["Para cada nodo se guardan varios surrogates ordenados por λ", "Si falta la variable principal, se usa el primer surrogate disponible", "Si faltan todos, la regla de mayoría", "La importancia de Breiman suma también el ΔI de los surrogates"] } });
   L.sTable(D, { title: "Surrogates en la cartera: uno débil y uno fuerte", colW: [4.6, 1.8, 1.4], rowH: 0.46, fsize: 13, w: 7.8,

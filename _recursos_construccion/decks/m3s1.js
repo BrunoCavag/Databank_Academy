@@ -1,4 +1,4 @@
-const L = require("./lib");
+const L = require("./lib2");
 const J = require("../chart_data_m3.json");
 const OUT = process.argv[2];
 const IMG = "/home/claude/curso/img/m3s1/";
@@ -42,7 +42,7 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
     header: ["Tipo de ingreso", "Clientes", "Tasa de malos", "Odds de malo", "Odds ratio vs. Working"],
     rows: [["Working", "31 000", "9,88 %", "0,110", "1,00"], ["Commercial associate", "14 014", "7,85 %", "0,085", "0,78"], ["State servant", "4 257", "5,71 %", "0,061", "0,55"], ["Pensioner", "10 696", "3,57 %", "0,037", { text: "0,34", options: { bold: true, color: L.HEX.green } }]],
     note: "Un pensionista tiene un tercio de los odds de incumplir de un trabajador dependiente. Fuente: notebook M03_S01, sección 1." });
-  L.sFormula(D, { title: "¿Por qué no una regresión lineal? El modelo de probabilidad lineal", formula: "MPL:  yᵢ = β₀ + β₁xᵢ + εᵢ   ⇒   E[yᵢ | xᵢ] = pᵢ = β₀ + β₁xᵢ", fsize: 26,
+  L.sFormula(D, { title: "¿Por qué no una regresión lineal? El modelo de probabilidad lineal", formula: "MPL:  yᵢ = β₀ + β₁xᵢ + εᵢ   ⇒   E[yᵢ | xᵢ] = pᵢ = β₀ + β₁xᵢ", tex: "\\text{MPL:}\\ \\ y_i = \\beta_0 + \\beta_1 x_i + \\varepsilon_i \\quad\\Rightarrow\\quad E[y_i \\mid x_i] = p_i = \\beta_0 + \\beta_1 x_i", fsize: 26,
     where: [["Rango", "β₀ + β₁x no está acotado: predice PD negativas o mayores a 100 %"], ["Error", "εᵢ solo toma dos valores: 1 − pᵢ (si y = 1) o −pᵢ (si y = 0); no es normal"], ["Varianza", "Var(εᵢ | xᵢ) = pᵢ(1 − pᵢ): cambia con x (heterocedasticidad), los SE de MCO son incorrectos"], ["Efecto", "β₁ supone que +1 en x mueve la PD lo mismo con PD de 1 % que de 50 %"], ["Solución", "Modelar lineal el log-odds: ln(p/(1 − p)) = β₀ + β₁x"]],
     example: { h: "La idea de la logística", t: ["Mantener lo lineal (fácil de interpretar)", "…pero en la escala de log-odds, que no tiene límites", "Volver a probabilidad con la inversa: p = 1/(1 + e^−(β₀ + β₁x))", "Estimar por máxima verosimilitud Bernoulli, no por MCO"] },
     notes: "El MPL se usa en econometría por su simplicidad, pero para una PD que alimenta provisiones o precios es inadmisible: puede dar valores imposibles." });
@@ -63,7 +63,7 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
 
   // ------------------------------------------------------------------ 2. función logística
   L.sSection(D, { num: 2, title: "La función logística", sub: "De log-odds lineales a probabilidades entre 0 y 1" });
-  L.sFormula(D, { title: "El modelo logístico", formula: "p(x) = 1 / (1 + e^−(β₀ + βᵀx))   ⇔   ln(p / (1 − p)) = β₀ + βᵀx", fsize: 28,
+  L.sFormula(D, { title: "El modelo logístico", formula: "p(x) = 1 / (1 + e^−(β₀ + βᵀx))   ⇔   ln(p / (1 − p)) = β₀ + βᵀx", tex: "p(x) = \\frac{1}{1 + e^{-(\\beta_0 + \\beta^\\top x)}} \\quad\\Longleftrightarrow\\quad \\ln\\frac{p}{1-p} = \\beta_0 + \\beta^\\top x", fsize: 28,
     where: [["βⱼ", "Cambio en el log-odds por una unidad de xⱼ, lo demás constante"], ["e^βⱼ", "Odds ratio: multiplicador de los odds"], ["∂p/∂xⱼ", "= βⱼ · p(1 − p): el efecto en la PD depende del nivel de riesgo"], ["p(1 − p)", "Máximo en p = 0,5; pequeño en carteras de baja PD"]],
     example: { h: "En el caso", t: ["+0,1 en EXT_SOURCE_2: odds × 0,655 (−34,5 %)", "+10 años de edad: odds × 0,798 (−20,2 %)", "Efecto marginal promedio de EXT_SOURCE_2: −2,9 pp de PD por cada 0,1", "Interpretar en odds, comunicar en PD"] },
     notes: "Valores del notebook M03_S01, sección 2." });
@@ -79,17 +79,17 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
 
   // ------------------------------------------------------------------ 3. verosimilitud y Newton
   L.sSection(D, { num: 3, title: "Verosimilitud y Newton-Raphson", sub: "Cómo se estiman los coeficientes" });
-  L.sFormula(D, { title: "1. Máxima verosimilitud: los β que hacen más probable lo observado", formula: "L(β) = Πᵢ pᵢ^yᵢ (1 − pᵢ)^(1−yᵢ)     ℓ(β) = ln L(β) = Σᵢ [yᵢ ηᵢ − ln(1 + e^ηᵢ)],  ηᵢ = xᵢᵀβ", fsize: 21,
+  L.sFormula(D, { title: "1. Máxima verosimilitud: los β que hacen más probable lo observado", formula: "L(β) = Πᵢ pᵢ^yᵢ (1 − pᵢ)^(1−yᵢ)     ℓ(β) = ln L(β) = Σᵢ [yᵢ ηᵢ − ln(1 + e^ηᵢ)],  ηᵢ = xᵢᵀβ", tex: "L(\\beta) = \\prod_i p_i^{y_i}(1-p_i)^{1-y_i} \\qquad \\ell(\\beta) = \\ln L(\\beta) = \\sum_i \\big[y_i\\eta_i - \\ln(1 + e^{\\eta_i})\\big],\\ \\ \\eta_i = x_i^\\top\\beta", fsize: 21,
     where: [["L(β)", "Probabilidad de observar exactamente los defaults y no defaults de la muestra, si los coeficientes fueran β"], ["ℓ(β)", "Se usa el logaritmo: convierte productos en sumas y evita números diminutos"], ["β̂ (MLE)", "El β que maximiza ℓ(β): el más compatible con los datos"], ["Propiedades", "Consistente, asintóticamente normal y eficiente (Módulo 2)"]],
     example: { h: "Ejemplo de juguete", t: ["10 clientes, 2 malos, misma PD p para todos", "L(p) = p²(1 − p)⁸", "dℓ/dp = 2/p − 8/(1 − p) = 0", "⇒ p̂ = 2/10 = 20 %: la tasa observada", "La logística generaliza esto: cada cliente tiene su propia pᵢ = σ(xᵢᵀβ)"] } });
   L.sImage(D, { title: "La verosimilitud en un gráfico", img: IMG + "f8_verosimilitud.png",
     points: ["Cartera con solo intercepto: ℓ(p) es máxima en p̂ = 7,98 %, la tasa observada", "ℓ(7,98 %) = −16 702 vs. ℓ(4 %) = −17 672 y ℓ(15 %) = −18 060: valores de p alejados hacen los datos mucho menos probables", "Con variables, ℓ depende de un vector β: la superficie tiene tantas dimensiones como coeficientes", "En la logística ℓ(β) es cóncava: tiene un único máximo (si no hay separación)"] });
-  L.sFormula(D, { title: "2. El gradiente: hacia dónde subir", formula: "∇ℓ(β) = ∂ℓ/∂β = Σᵢ (yᵢ − pᵢ) xᵢ = Xᵀ(y − p)", fsize: 30,
+  L.sFormula(D, { title: "2. El gradiente: hacia dónde subir", formula: "∇ℓ(β) = ∂ℓ/∂β = Σᵢ (yᵢ − pᵢ) xᵢ = Xᵀ(y − p)", tex: "\\nabla\\ell(\\beta) = \\frac{\\partial\\ell}{\\partial\\beta} = \\sum_i (y_i - p_i)\\,x_i = X^\\top(y - p)", fsize: 30,
     where: [["yᵢ − pᵢ", "Residuo de cada cliente: positivo si incumplió y el modelo le daba PD baja"], ["xᵢ", "Pondera el residuo por las variables del cliente"], ["∇ℓ", "Vector de pendientes: indica la dirección en la que ℓ aumenta más rápido"], ["∇ℓ = 0", "Condición de máximo: residuos ortogonales a cada variable"]],
     example: { h: "Consecuencia de ∇ℓ = 0", t: ["Con intercepto: Σ yᵢ = Σ p̂ᵢ", "La PD media predicha = tasa observada en desarrollo", "Por eso la logística está calibrada \"en promedio\" en la muestra de desarrollo", "No necesariamente fuera de tiempo (sesión 4)"] } });
   L.sImage(D, { title: "El gradiente en la superficie de verosimilitud", img: IMG + "f9_gradiente.png",
     points: ["Curvas de nivel de ℓ(β₀, β₁) para el modelo con intercepto y EXT_SOURCE_2", "Cada flecha es el gradiente en ese punto: perpendicular a las curvas de nivel, apunta hacia la cima", "La estrella es el MLE: ahí el gradiente vale cero", "Las curvas son elipses alargadas: el gradiente no apunta directo al máximo, y por eso subir solo con él es lento"] });
-  L.sFormula(D, { title: "3. El Hessiano: la curvatura de la superficie", formula: "H(β) = ∂²ℓ/∂β∂βᵀ = −Σᵢ pᵢ(1 − pᵢ) xᵢxᵢᵀ = −XᵀWX", fsize: 28,
+  L.sFormula(D, { title: "3. El Hessiano: la curvatura de la superficie", formula: "H(β) = ∂²ℓ/∂β∂βᵀ = −Σᵢ pᵢ(1 − pᵢ) xᵢxᵢᵀ = −XᵀWX", tex: "H(\\beta) = \\frac{\\partial^2\\ell}{\\partial\\beta\\,\\partial\\beta^\\top} = -\\sum_i p_i(1-p_i)\\,x_i x_i^\\top = -X^\\top W X", fsize: 28,
     where: [["W", "diag(pᵢ(1 − pᵢ)): clientes con PD cercana a 0 o 1 aportan poca curvatura"], ["H negativa definida", "ℓ es cóncava: un único máximo"], ["−H = I(β)", "Información de Fisher: cuánta información tienen los datos sobre β"], ["(XᵀWX)⁻¹", "Matriz de covarianzas del estimador: SE = √diag((XᵀWX)⁻¹)"]],
     example: { h: "Curvatura y precisión", t: ["Más datos o más variación en x → más curvatura → SE más chicos", "β de EXT_SOURCE_2 (estandarizada): SE 0,016 con 60 000 clientes", "SE 0,084 con 2 000 clientes (≈ √30 veces mayor)", "El Hessiano estima y, a la vez, mide la incertidumbre"] } });
   L.sImage(D, { title: "El Hessiano en un gráfico", img: IMG + "f10_hessiano.png",
@@ -184,7 +184,7 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
     note: "Segmento nuevo del notebook (40 clientes). statsmodels se detiene en β ≈ 25,5 por su criterio de parada: el número es arbitrario." });
   L.sImage(D, { title: "La verosimilitud sin máximo y la solución de Firth", img: IMG + "f15_separacion.png",
     points: ["Izquierda: con separación completa, una curva más empinada (β → ∞) siempre ajusta mejor", "Derecha: en el segmento del caso, ℓ(β) sube sin máximo; la penalización ½ ln|I(β)| se hunde cuando las PD se acercan a 0 o 1", "La suma ℓ*(β) tiene un máximo finito: β = 3,25 (odds ratio 25,8)", "Firth no inventa información: impide que el modelo prometa certeza donde solo hay pocos datos"] });
-  L.sFormula(D, { title: "Regresión logística de Firth (1993)", formula: "ℓ*(β) = ℓ(β) + ½ ln|I(β)|     U*(β) = Xᵀ(y − p + h ⊙ (½ − p)) = 0", fsize: 24,
+  L.sFormula(D, { title: "Regresión logística de Firth (1993)", formula: "ℓ*(β) = ℓ(β) + ½ ln|I(β)|     U*(β) = Xᵀ(y − p + h ⊙ (½ − p)) = 0", tex: "\\ell^{*}(\\beta) = \\ell(\\beta) + \\tfrac12\\ln\\lvert I(\\beta)\\rvert \\qquad\\qquad U^{*}(\\beta) = X^\\top\\big(y - p + h\\odot(\\tfrac12 - p)\\big) = 0", fsize: 24,
     where: [["½ ln|I(β)|", "Prior de Jeffreys: penaliza las zonas donde la información de Fisher colapsa (PD → 0 o 1)"], ["hᵢ", "Leverage del cliente i: diagonal de W½X(XᵀWX)⁻¹XᵀW½"], ["U*", "Score modificado: cada cliente aporta como si hubiera hᵢ/2 observaciones extra, mitad buenas y mitad malas"], ["Objetivo original", "Reducir el sesgo O(1/n) del MLE en muestras pequeñas; la finitud con separación es un efecto colateral"]],
     example: { h: "En una tabla 2×2 es sumar ½", t: ["Sumar 0,5 a cada celda: (0,5 / 21,5) y (7,5 / 12,5)", "OR = (7,5/12,5) / (0,5/21,5) = 25,8", "β = ln 25,8 = 3,25: idéntico al algoritmo general", "Intercepto −3,76: PD de 2,3 % para quien no tiene historial negativo, no 0 %"] },
     notes: "Firth, D. (1993), 'Bias reduction of maximum likelihood estimates', Biometrika 80(1). Heinze y Schemper (2002) la popularizaron como solución a la separación." });

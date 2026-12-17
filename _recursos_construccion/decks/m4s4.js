@@ -1,4 +1,4 @@
-const L = require("./lib");
+const L = require("./lib2");
 const OUT = process.argv[2];
 const IMG = "/home/claude/curso/img/m4s4/";
 const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } });
@@ -38,10 +38,10 @@ const I = (t) => ({ text: t, options: { italic: true, color: L.HEX.muted } });
     { y: "2023", h: "Versión 2.0", t: "hist por defecto, device unificado, multi-salida, cuantiles." },
     { y: "2026", h: "Versión 3.4", t: "Categóricas por defecto, vector-leaf con restricciones, reproducibilidad." },
   ], note: "una década después, XGBoost sigue siendo la referencia para datos tabulares, incluido el riesgo de crédito." });
-  L.sFormula(D, { title: "El objetivo regularizado y su expansión de segundo orden", formula: "L⁽ᵗ⁾ ≈ Σᵢ [gᵢ fₜ(xᵢ) + ½ hᵢ fₜ²(xᵢ)] + Ω(fₜ)        Ω(f) = γT + ½λ‖w‖² + α‖w‖₁", fsize: 22,
+  L.sFormula(D, { title: "El objetivo regularizado y su expansión de segundo orden", formula: "L⁽ᵗ⁾ ≈ Σᵢ [gᵢ fₜ(xᵢ) + ½ hᵢ fₜ²(xᵢ)] + Ω(fₜ)        Ω(f) = γT + ½λ‖w‖² + α‖w‖₁", tex: "\\mathcal{L}^{(t)} \\approx \\sum_i\\Big[g_i f_t(x_i) + \\tfrac12 h_i f_t^2(x_i)\\Big] + \\Omega(f_t) \\qquad\\qquad \\Omega(f) = \\gamma T + \\tfrac12\\lambda\\lVert w\\rVert^2 + \\alpha\\lVert w\\rVert_1", fsize: 22,
     where: [["gᵢ, hᵢ", "Primera y segunda derivada de la pérdida en ŷᵢ⁽ᵗ⁻¹⁾"], ["Logística", "gᵢ = pᵢ − yᵢ;  hᵢ = pᵢ(1 − pᵢ): los de Newton-Raphson (Módulo 3)"], ["T, w", "Número de hojas y vector de pesos del árbol"], ["γ, λ, α", "Penalización por hoja, ridge y lasso sobre los pesos"], ["Agrupando", "Σⱼ [Gⱼwⱼ + ½(Hⱼ + λ)wⱼ²] + γT: una cuadrática por hoja"]],
     example: { h: "En palabras del paper (sección 2.1)", t: ["\"The additional regularization term helps to smooth the final learnt weights to avoid over-fitting.\"", "Sin Ω (γ = λ = 0) el objetivo vuelve al gradient boosting clásico"] } });
-  L.sFormula(D, { title: "Pesos óptimos y ganancia de una partición (ecuaciones 5-7)", formula: "wⱼ* = −Gⱼ / (Hⱼ + λ)        Gain = ½ [ G_L²/(H_L+λ) + G_R²/(H_R+λ) − G²/(H+λ) ] − γ", fsize: 22,
+  L.sFormula(D, { title: "Pesos óptimos y ganancia de una partición (ecuaciones 5-7)", formula: "wⱼ* = −Gⱼ / (Hⱼ + λ)        Gain = ½ [ G_L²/(H_L+λ) + G_R²/(H_R+λ) − G²/(H+λ) ] − γ", tex: "w_j^{*} = -\\frac{G_j}{H_j + \\lambda} \\qquad\\qquad \\text{Gain} = \\frac12\\left[\\frac{G_L^2}{H_L+\\lambda} + \\frac{G_R^2}{H_R+\\lambda} - \\frac{G^2}{H+\\lambda}\\right] - \\gamma", fsize: 22,
     where: [["wⱼ*", "Paso de Newton encogido por λ: hojas con poca curvatura (pocos malos) pesan menos"], ["Score", "−½ Σⱼ Gⱼ²/(Hⱼ+λ) + γT mide la calidad de una estructura"], ["Gain", "Mejora del objetivo al partir; si Gain < 0 no se parte (γ poda)"], ["α", "Soft-thresholding: w* = −sign(G)·max(|G| − α, 0)/(H + λ)"]],
     example: { h: "Nota práctica", t: ["El \"gain\" que reporta XGBoost omite el ½ y no resta γ", "cover = Σ hᵢ = Σ p(1−p): la \"cantidad de información\" de la hoja, no el número de clientes"] } });
   L.sImage(D, { title: "El objetivo regularizado en imágenes", img: IMG + "c06_1.png", wide: true,

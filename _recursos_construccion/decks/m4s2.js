@@ -1,4 +1,4 @@
-const L = require("./lib");
+const L = require("./lib2");
 const OUT = process.argv[2];
 const IMG = "/home/claude/curso/img/m4s2/";
 const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } });
@@ -33,7 +33,7 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
     { h: "Convergencia", t: ["Qué pasa cuando n → ∞", "La varianza suele caer; el sesgo de un modelo mal especificado no"] },
     { h: "El compromiso", t: ["Más flexibilidad: menos sesgo, más varianza", "El mejor modelo equilibra ambos"] },
   ] });
-  L.sFormula(D, { title: "La descomposición del error", formula: "E_D[ (f̂(x) − f(x))² ] = ( E_D[f̂(x)] − f(x) )² + E_D[ (f̂(x) − E_D[f̂(x)])² ]", fsize: 21,
+  L.sFormula(D, { title: "La descomposición del error", formula: "E_D[ (f̂(x) − f(x))² ] = ( E_D[f̂(x)] − f(x) )² + E_D[ (f̂(x) − E_D[f̂(x)])² ]", tex: "E_D\\big[(\\hat f(x) - f(x))^2\\big] = \\underbrace{\\big(E_D[\\hat f(x)] - f(x)\\big)^2}_{\\text{sesgo}^2} + \\underbrace{E_D\\big[(\\hat f(x) - E_D[\\hat f(x)])^2\\big]}_{\\text{varianza}}", fsize: 21,
     where: [["f(x)", "PD verdadera del cliente con características x"], ["f̂(x)", "PD estimada por un modelo entrenado con la muestra D"], ["E_D", "Promedio sobre todas las muestras D que pudimos haber tenido"], ["1.er término", "Sesgo²: error sistemático"], ["2.º término", "Varianza: error por depender de la muestra"]],
     example: { h: "Cómo lo vemos", t: ["Necesitamos conocer f(x): simulamos una población", "PD verdadera con un pico de riesgo y un escalón", "100 muestras de 3 000 clientes", "Entrenamos cada modelo en cada muestra y comparamos"] } });
   L.sImage(D, { title: "Sesgo y varianza, visibles: 100 muestras, cuatro modelos", img: IMG + "c04_0.png", wide: true,
@@ -70,7 +70,7 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
     { y: "1993", h: "El libro", t: "Efron y Tibshirani, An Introduction to the Bootstrap: el bootstrap se vuelve estándar." },
     { y: "1996-2001", h: "Para construir modelos", t: "Breiman: bagging y random forest usan el bootstrap para crear modelos distintos." },
   ], note: "el bootstrap reemplazó fórmulas por cómputo: cualquier estadístico, por complejo que sea, tiene una distribución muestral estimable." });
-  L.sFormula(D, { title: "Qué problema resuelve y cómo funciona", formula: "P(caso i no elegido) = (1 − 1/n)ⁿ → e⁻¹ ≈ 0,368", fsize: 30,
+  L.sFormula(D, { title: "Qué problema resuelve y cómo funciona", formula: "P(caso i no elegido) = (1 − 1/n)ⁿ → e⁻¹ ≈ 0,368", tex: "P(\\text{caso } i \\text{ no elegido}) = \\Big(1 - \\frac{1}{n}\\Big)^{n} \\;\\to\\; e^{-1} \\approx 0{,}368", fsize: 30,
     where: [["El problema", "Para la media existe s/√n; para el AUC, el KS, una mediana o una diferencia de AUC no hay fórmulas simples"], ["La idea", "Tratar la muestra como si fuera la población y extraer de ella muchas muestras de tamaño n con reemplazo"], ["63,2 %", "Fracción esperada de clientes distintos en cada muestra bootstrap"], ["OOB", "El 36,8 % no elegido: fuera de bolsa, una validación gratuita"]],
     example: { h: "Verificación", t: ["Fracción distinta simulada: 0,6322", "Teoría: 1 − e⁻¹ = 0,6321", "(1−1/n)ⁿ: n = 5 → 0,328; n = 100 → 0,366; n = 10 000 → 0,368"] } });
   L.sImage(D, { title: "La mecánica: con reemplazo, unos se repiten y otros quedan fuera", img: IMG + "c13_5.png", wide: true,
@@ -108,7 +108,7 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
     { h: "2. Entrenar", t: ["Un árbol profundo por muestra, sin podar", "Bajo sesgo, alta varianza"] },
     { h: "3. Agregar", t: ["PD = promedio de las PD de los árboles", "Clasificación: voto"] },
   ], note: "Breiman mostró que el bagging mejora a los procedimientos inestables y casi no cambia a los estables (regresión lineal, logística)." });
-  L.sFormula(D, { title: "Por qué promediar funciona, y hasta dónde", formula: "Var( (1/B) Σ_b f̂_b(x) ) = ρσ² + (1 − ρ) σ² / B", fsize: 30,
+  L.sFormula(D, { title: "Por qué promediar funciona, y hasta dónde", formula: "Var( (1/B) Σ_b f̂_b(x) ) = ρσ² + (1 − ρ) σ² / B", tex: "\\text{Var}\\Big(\\frac{1}{B}\\sum_b \\hat f_b(x)\\Big) = \\rho\\,\\sigma^2 + \\frac{1-\\rho}{B}\\,\\sigma^2", fsize: 30,
     where: [["f̂_b", "Árbol profundo entrenado en la muestra bootstrap b"], ["σ²", "Varianza de un árbol individual"], ["ρ", "Correlación entre las predicciones de dos árboles"], ["Sesgo", "E[promedio] = E[un árbol]: el sesgo no cambia"], ["B → ∞", "El segundo término desaparece; queda el piso ρσ²"]],
     example: { h: "Conexión con la sección 1", t: ["Bagging ataca la varianza, no el sesgo", "Por eso se promedian árboles profundos (bajo sesgo)", "Promediar logísticas no ayuda: su error es sesgo", "Para bajar el piso hay que reducir ρ → random forest"] } });
   L.sImage(D, { title: "La prueba con la PD verdadera: el bagging junta las curvas", img: IMG + "c19_8.png", wide: true,
@@ -135,7 +135,7 @@ const B = (t, c) => ({ text: t, options: { bold: true, color: c || L.HEX.navy } 
     { h: "3. Árboles profundos", t: ["Sin podar; hojas pequeñas"] },
     { h: "4. Promedio", t: ["PD = promedio de los árboles", "OOB e importancias incluidas"] },
   ], note: "con una variable dominante (EXT2), en el bagging todos los árboles empiezan igual y se parecen (ρ alta). El sorteo obliga a muchos nodos a explorar otras variables: los árboles se decorrelacionan." });
-  L.sFormula(D, { title: "Por qué funciona: fuerza vs. correlación (Breiman, 2001)", formula: "PE* ≤ ρ̄ (1 − s²) / s²", fsize: 34,
+  L.sFormula(D, { title: "Por qué funciona: fuerza vs. correlación (Breiman, 2001)", formula: "PE* ≤ ρ̄ (1 − s²) / s²", tex: "PE^{*} \\le \\bar\\rho\\,\\frac{1 - s^2}{s^2}", fsize: 34,
     where: [["PE*", "Error de generalización del bosque"], ["s", "Fuerza: precisión de los árboles individuales"], ["ρ̄", "Correlación media entre los árboles"], ["max_features ↓", "ρ̄ baja (bueno) pero s también baja (malo)"], ["Teorema 1.2", "Al agregar árboles, el error converge: no hay sobreajuste por número de árboles"]],
     example: { h: "En el caso", t: ["max_features = 1: ρ 0,38, AUC de un árbol 0,658", "max_features = 3: ρ 0,48, AUC de un árbol 0,679 → bosque 0,750", "max_features = 12 (bagging): ρ 0,48, bosque 0,747"] } });
   L.sTable(D, { title: "max_features: el parámetro que controla ρ", colW: [2.2, 1.9, 2.2, 1.7, 1.8], rowH: 0.58, fsize: 14, w: 9.8,

@@ -2,7 +2,9 @@ import nbformat as nbf
 from nbclient import NotebookClient
 import os, textwrap
 
-HEADER = """<div style="background:#0B2545;color:white;padding:18px 22px;border-radius:8px">
+LOGO = open("/home/claude/curso/decks/brand/logo_nb.b64").read().strip()
+HEADER = """<div style="background:#361137;color:white;padding:18px 22px;border-radius:8px">
+<img src="data:image/jpeg;base64,""" + LOGO + """" alt="DataBank Academy" style="height:64px;border-radius:4px;margin-bottom:10px">
 <div style="font-size:12px;letter-spacing:2px;opacity:.8">DATABANK ACADEMY · PROGRAMA EJECUTIVO EN GESTIÓN INTEGRAL DEL RIESGO DE CRÉDITO MINORISTA</div>
 <div style="font-size:24px;font-weight:700;margin-top:6px">{title}</div>
 <div style="font-size:14px;margin-top:4px;opacity:.9">{subtitle}</div>

@@ -1,4 +1,4 @@
-const L = require("./lib");
+const L = require("./lib2");
 const J = require("../chart_data.json");
 const OUT = process.argv[2];
 
@@ -22,7 +22,7 @@ const OUT = process.argv[2];
       ["Rechazo H0", { text: "Error tipo I (α): recalibramos un modelo bueno", options: { fill: { color: "FFF4D6" }, align: "center", bold: false } }, { text: "Correcto: potencia (1 − β)", options: { fill: { color: "D8F0E3" }, align: "center", bold: false } }]],
     note: "En validación de PD, el error tipo II suele ser el más costoso: provisiones y capital insuficientes.",
     notes: "Analogía con un juicio: H0 es la inocencia. α es condenar a un inocente; β, absolver a un culpable." });
-  L.sFormula(D, { title: "Ejemplo: ¿la PD del grado A está subestimada?", formula: "H0: PD = 2 %    vs.    H1: PD > 2 %      (31 defaults en 1 000 clientes)", fsize: 26,
+  L.sFormula(D, { title: "Ejemplo: ¿la PD del grado A está subestimada?", formula: "H0: PD = 2 %    vs.    H1: PD > 2 %      (31 defaults en 1 000 clientes)", tex: "H_0\\!:\\ \\text{PD} = 2\\,\\% \\qquad \\text{vs.} \\qquad H_1\\!:\\ \\text{PD} > 2\\,\\% \\qquad\\quad (\\text{31 defaults en 1\\,000 clientes})", fsize: 26,
     where: [["Estadístico", "Número de defaults observados: k = 31 (3,1 %)"], ["Distribución bajo H0", "Binomial(1 000; 0,02): E[k] = 20"], ["p-valor", "P(k ≥ 31 | H0) = 0,013"], ["Región de rechazo", "k ≥ 29 al 5 % (una cola)"]],
     example: { h: "Decisión", t: ["p = 0,013 < 0,05: se rechaza H0", "La PD del grado A parece subestimada", "Siguiente paso: ¿es material? ¿Es persistente en varios años?"] } });
   const pt = J.m2s3_pot; const keys = Object.keys(pt).filter(k => k !== "labels");
@@ -41,7 +41,7 @@ const OUT = process.argv[2];
     points: ["Grados A y B: el modelo subestima (tests binomial y Jeffreys rechazan)", "Grados C-E: sobreestima", "Causa: PAY_0 (meses de atraso) tratado como lineal: motiva el WoE del Módulo 3"],
     source: "Taiwan Default of Credit Card Clients (UCI), muestra de prueba (30 %). Notebook M02_S03, sección 2.",
     notes: "Jeffreys: P(PD_real ≤ PD_modelo | datos) con posterior Beta(k + ½, n − k + ½). Valores bajos indican subestimación." });
-  L.sFormula(D, { title: "Jeffreys y Hosmer-Lemeshow", formula: "Jeffreys: P(PD ≤ PD_modelo | k, n) = F_Beta(k+½, n−k+½)(PD_modelo)\nHL = Σ_g (O_g − E_g)² / [E_g (1 − E_g / n_g)] ~ χ²(G − 2)", fsize: 22,
+  L.sFormula(D, { title: "Jeffreys y Hosmer-Lemeshow", formula: "Jeffreys: P(PD ≤ PD_modelo | k, n) = F_Beta(k+½, n−k+½)(PD_modelo)\nHL = Σ_g (O_g − E_g)² / [E_g (1 − E_g / n_g)] ~ χ²(G − 2)", tex: "\\begin{gathered}\\text{Jeffreys: } P(\\text{PD} \\le \\text{PD}_{\\text{modelo}} \\mid k, n) = F_{\\text{Beta}(k+\\frac12,\\; n-k+\\frac12)}(\\text{PD}_{\\text{modelo}}) \\\\[6pt] \\text{HL} = \\sum_g \\frac{(O_g - E_g)^2}{E_g\\,(1 - E_g/n_g)} \\sim \\chi^2(G-2)\\end{gathered}", fsize: 22,
     where: [["k, n", "Defaults observados y clientes del grado"], ["Beta(k+½, n−k+½)", "Posterior de la PD con prior no informativo de Jeffreys"], ["O_g, E_g", "Defaults observados y esperados (Σ PD) en el grupo g"], ["G", "Número de grupos (típicamente 10 deciles)"]],
     example: { h: "Cómo se usan", t: ["Jeffreys < 5 %: la PD del grado está subestimada (semáforo rojo)", "Recomendado por el BCE para backtesting de PD", "HL evalúa la calibración de todos los grupos a la vez", "HL en Taiwán = 74,9: se rechaza; falta calibrar"] },
     notes: "Jeffreys funciona bien incluso con pocos defaults, por eso es preferido en carteras de bajo incumplimiento." });
@@ -80,7 +80,7 @@ const OUT = process.argv[2];
     header: ["Métrica", "Mide", "Comentario en riesgo de crédito"],
     rows: [["AUC / Gini", "Ordenamiento", "Estándar; Gini > 0,5 suele ser bueno en originación minorista"], ["KS", "Máxima separación", "Muy usado en LatAm; ligado al punto de corte"], ["PR-AUC", "Desempeño en la clase minoritaria", "Más informativo cuando la tasa de malos es muy baja"],
       ["Brier / log-loss", "Calibración + discriminación", "Indispensables si la PD se usa como probabilidad"], ["Precisión / recall / F1", "Desempeño en un corte", "Útiles para la política, no para comparar modelos"]] });
-  L.sFormula(D, { title: "El punto de corte depende de los costos, no de 0,5", formula: "p* = C_FP / (C_FP + C_FN)", fsize: 34,
+  L.sFormula(D, { title: "El punto de corte depende de los costos, no de 0,5", formula: "p* = C_FP / (C_FP + C_FN)", tex: "p^{*} = \\frac{C_{FP}}{C_{FP} + C_{FN}}", fsize: 34,
     where: [["C_FN", "Costo de aprobar a un malo: LGD × EAD ≈ 0,75 × 0,80 = 60 % del monto"], ["C_FP", "Costo de rechazar a un bueno: margen perdido ≈ 0,55 × 15 % = 8,25 %"], ["p*", "Rechazar si PD ≥ p*: aquí p* ≈ 12 %"], ["Supuesto", "La PD debe estar calibrada"]],
     example: { h: "Resultado en el caso", t: ["Corte teórico 12,1 %; empírico 11,4 %", "Se rechaza al 21 % de los solicitantes", "Se detecta el 51 % de los malos", "Precisión de los rechazos: 19 %"] },
     notes: "Conecta con el Módulo 1: el corte de máxima utilidad. Si el margen sube, p* sube y se aprueba más." });

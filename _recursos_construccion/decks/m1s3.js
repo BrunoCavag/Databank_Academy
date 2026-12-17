@@ -1,4 +1,4 @@
-const L = require("./lib");
+const L = require("./lib2");
 const OUT = process.argv[2];
 
 (async () => {
@@ -32,7 +32,7 @@ const OUT = process.argv[2];
     verdict: "si dos segmentos reciben la misma política, el mismo precio y la misma cobranza, en la práctica son un solo segmento." });
 
   L.sSection(D, { num: 2, title: "Concentración, diversificación y crecimiento", sub: "La concentración minorista no está en los deudores, sino en las dimensiones" });
-  L.sFormula(D, { title: "Medir la concentración: índice de Herfindahl-Hirschman", formula: "HHI = Σ w_k²        N equivalente = 1 / HHI", fsize: 34,
+  L.sFormula(D, { title: "Medir la concentración: índice de Herfindahl-Hirschman", formula: "HHI = Σ w_k²        N equivalente = 1 / HHI", tex: "\\text{HHI} = \\sum_k w_k^2 \\qquad\\qquad N_{\\text{equivalente}} = \\frac{1}{\\text{HHI}}", fsize: 34,
     where: [["w_k", "Participación del grupo k en el saldo (producto, región, canal, empleador)"], ["HHI", "De 1/K (perfectamente repartido) a 1 (todo en un grupo)"], ["1 / HHI", "Número de grupos de igual tamaño que darían la misma concentración"], ["Límite", "Máximo % por grupo o HHI máximo por dimensión"]],
     example: { h: "En el caso (junio 2026)", t: ["Producto: HHI 0,51 → 2 productos 'equivalentes' (hipotecario 69 %)", "Región: HHI 0,34 (Lima 52 %)", "Canal: HHI 0,31", "Los 10 mayores deudores: solo 2,5 % del saldo"] },
     notes: "Valores del notebook M01_S03, sección 2. La concentración individual es baja, pero la de producto y región es relevante: un shock inmobiliario o regional afectaría a gran parte del saldo." });

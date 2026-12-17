@@ -1,4 +1,4 @@
-const L = require("./lib");
+const L = require("./lib2");
 const J = require("../chart_data.json");
 const OUT = process.argv[2];
 
@@ -19,7 +19,7 @@ const OUT = process.argv[2];
   L.sCompare(D, { title: "Parámetro vs. estimador", left: { h: "Parámetro (población)", icon: "θ", items: ["La PD verdadera del segmento: p", "Fija pero desconocida", "Es lo que queremos para provisionar, fijar precios y calcular capital"] },
     right: { h: "Estimador (muestra)", icon: "θ̂", items: ["La tasa observada: p̂ = defaults / n", "Variable: cambia con cada muestra", "Tiene sesgo, varianza y una distribución muestral"] },
     verdict: "toda PD reportada debería venir acompañada de una medida de su incertidumbre, sobre todo en segmentos chicos." });
-  L.sFormula(D, { title: "Sesgo, varianza y error cuadrático medio", formula: "ECM(θ̂) = E[(θ̂ − θ)²] = Sesgo(θ̂)² + Var(θ̂)", fsize: 30,
+  L.sFormula(D, { title: "Sesgo, varianza y error cuadrático medio", formula: "ECM(θ̂) = E[(θ̂ − θ)²] = Sesgo(θ̂)² + Var(θ̂)", tex: "\\text{ECM}(\\hat\\theta) = E\\big[(\\hat\\theta - \\theta)^2\\big] = \\text{Sesgo}(\\hat\\theta)^2 + \\text{Var}(\\hat\\theta)", fsize: 30,
     where: [["Sesgo", "E[θ̂] − θ: error sistemático"], ["Var(p̂)", "p(1 − p) / n: se reduce con más datos"], ["Shrinkage", "p̂_s = n/(n+k) · p̂ + k/(n+k) · p̄: encoge hacia la media de la cartera"], ["Trade-off", "Un poco de sesgo puede reducir mucho la varianza"]],
     example: { h: "Segmento chico: n = 40, PD real 15 %", t: ["Tasa cruda: sesgo ≈ 0, ECM = 0,0032", "Shrinkage (k = 30): sesgo −3 pp, ECM = 0,0019", "40 % menos error total", "La misma idea vuelve en regularización (M3), CatBoost (M5) y Bayes (M10)"] } });
   const se = J.m2s2_se;

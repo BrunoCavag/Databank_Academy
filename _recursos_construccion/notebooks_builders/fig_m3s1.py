@@ -5,8 +5,12 @@ from scipy.special import expit, logit
 from sklearn.linear_model import LogisticRegression
 warnings.filterwarnings("ignore")
 OUT="/home/claude/curso/img/m3s1/"; S={}
-AZUL,ROJO,VERDE,GRIS,ORO="#0B2545","#C8102E","#2E8B57","#8D99AE","#E0A100"
-plt.rcParams.update({"axes.spines.top":False,"axes.spines.right":False,"axes.grid":True,"grid.alpha":.3,"font.size":13,"axes.titlesize":14,"axes.titleweight":"bold","axes.titlecolor":AZUL,"savefig.dpi":200,"savefig.bbox":"tight"})
+# Paleta del Temario (verde/rojo = bueno/malo)
+AZUL,ROJO,VERDE,GRIS,ORO="#6F2C91","#C8102E","#2E8B57","#706475","#F39A3F"
+from matplotlib import font_manager as _fm
+for _f in ["lmsans10-regular", "lmsans10-bold", "lmsans10-oblique"]: _fm.fontManager.addfont(f"/usr/share/texmf/fonts/opentype/public/lm/{_f}.otf")
+
+plt.rcParams.update({"axes.spines.top":False,"axes.spines.right":False,"axes.grid":True,"grid.alpha":.3,"font.size":13,"axes.titlesize":14,"axes.titleweight":"bold","axes.titlecolor":"#281030","font.family":["Latin Modern Sans","DejaVu Sans"],"savefig.dpi":200,"savefig.bbox":"tight"})
 app=pd.read_csv("/mnt/user-data/outputs/Databank_Academy/Modulo_03_Regresion_Logistica_y_Scorecards/datos/hc_application_sintetico.csv").drop_duplicates()
 app["EDAD"]=-app.DAYS_BIRTH/365.25; app["RCI"]=app.AMT_ANNUITY/(app.AMT_INCOME_TOTAL/12); app["EXT2"]=app.EXT_SOURCE_2.fillna(app.EXT_SOURCE_2.median())
 y=app.TARGET.values; p0=y.mean(); S["p"]=p0; S["n"]=len(y)
